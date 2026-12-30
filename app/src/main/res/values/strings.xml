@@ -339,4 +339,9 @@
     <string name="dash_week_empty">No attendance marked in the last 7 days.</string>
     <string name="dash_not_marked">Not marked</string>
     <string name="dash_week_day_cd">%1$s: %2$s attendance</string>
+    <!-- Fees: collection progress and monthly chart -->
+    <string name="fees_collected_cd">%1$s%% of payable amount collected</string>
+    <string name="fees_collection_last6">Collections, last 6 months</string>
+    <string name="fees_chart_empty">No collections in the last 6 months.</string>
+    <string name="fees_month_cd">%1$s: %2$s collected</string>
 </resources>

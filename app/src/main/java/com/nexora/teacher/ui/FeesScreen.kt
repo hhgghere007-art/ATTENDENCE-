@@ -2,6 +2,14 @@ package com.nexora.teacher.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import com.nexora.teacher.ui.Lang
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +114,66 @@ private fun feeStatusSoft(status: FeeStatus?): androidx.compose.ui.graphics.Colo
     }
 }
 
+/** Collections for the last six calendar months, from real payment records. */
+@Composable
+private fun MonthlyCollectionChart(payments: List<PaymentEntity>) {
+    val p = palette()
+    val t = type()
+    val thisMonth = YearMonth.now()
+    val months = (5 downTo 0).map { thisMonth.minusMonths(it.toLong()) }
+    val sums = payments.groupBy { it.date.take(7) }.mapValues { e -> e.value.sumOf { it.amountPaisa } }
+    val values = months.map { sums[it.toString()] ?: 0L }
+    val max = (values.maxOrNull() ?: 0L).coerceAtLeast(1L).toFloat()
+    val fmt = DateTimeFormatter.ofPattern("MMM", Lang.locale())
+    NxCard {
+        Text(stringResource(R.string.fees_collection_last6), style = t.sectionTitle, color = p.textPrimary)
+        if (values.all { it == 0L }) {
+            Text(
+                stringResource(R.string.fees_chart_empty),
+                style = t.supporting, color = p.textSecondary,
+                modifier = Modifier.padding(top = Ds.md)
+            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = Ds.md),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(Ds.sm)
+            ) {
+                months.forEachIndexed { i, m ->
+                    val value = values[i]
+                    val label = m.format(fmt)
+                    val cellDescription = stringResource(R.string.fees_month_cd, label, formatMoney(value))
+                    Column(
+                        modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {
+                            contentDescription = cellDescription
+                        },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Ds.xs)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(88.dp),
+                            contentAlignment = Alignment.BottomCenter
+                        ) {
+                            if (value > 0L) {
+                                Box(
+                                    Modifier.fillMaxWidth()
+                                        .height((88f * value.toFloat() / max).dp)
+                                        .clip(RoundedCornerShape(topStart = Ds.radiusSm, topEnd = Ds.radiusSm))
+                                        .background(p.accent)
+                                )
+                            }
+                        }
+                        Text(
+                            label, style = t.caption, color = p.textSecondary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun FeesScreen(vm: SchoolViewModel) {
     val students by vm.students.collectAsStateWithLifecycle()
@@ -157,6 +225,20 @@ fun FeesScreen(vm: SchoolViewModel) {
                 FinanceStat(stringResource(R.string.total_paid), formatMoney(totalPaid), p.success, Modifier.weight(1f))
                 FinanceStat(stringResource(R.string.total_due), formatMoney(totalDue), if (totalDue > 0) p.warning else p.textSecondary, Modifier.weight(1f))
             }
+            if (totalPayable > 0L) {
+                val fraction = (minOf(totalPaid, totalPayable).toDouble() / totalPayable.toDouble()).toFloat()
+                val collectedDescription = stringResource(
+                    R.string.fees_collected_cd, formatNumber((fraction * 100).toInt())
+                )
+                LinearProgressIndicator(
+                    progress = { fraction },
+                    modifier = Modifier.fillMaxWidth().padding(top = Ds.md).height(Ds.sm)
+                        .clip(RoundedCornerShape(Ds.radiusSm))
+                        .semantics { contentDescription = collectedDescription },
+                    color = p.accent,
+                    trackColor = p.bgSecondary
+                )
+            }
         }
         // Mode tabs
         Row(
@@ -174,7 +256,8 @@ fun FeesScreen(vm: SchoolViewModel) {
                     icon = Icons.Outlined.Payments
                 )
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Ds.lg)) {
+                MonthlyCollectionChart(payments)
+                LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = Ds.lg)) {
                     items(grouped, key = { it.first }) { (month, list) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = Ds.md),

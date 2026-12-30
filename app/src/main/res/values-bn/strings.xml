@@ -339,4 +339,9 @@
     <string name="dash_week_empty">গত ৭ দিনে কোনো হাজিরা নেওয়া হয়নি।</string>
     <string name="dash_not_marked">নেওয়া হয়নি</string>
     <string name="dash_week_day_cd">%1$s: হাজিরা %2$s</string>
+    <!-- Fees: collection progress and monthly chart -->
+    <string name="fees_collected_cd">প্রদেয়ের %1$s%% আদায় হয়েছে</string>
+    <string name="fees_collection_last6">আদায়, গত ৬ মাস</string>
+    <string name="fees_chart_empty">গত ৬ মাসে কোনো আদায় নেই।</string>
+    <string name="fees_month_cd">%1$s: %2$s আদায়</string>
 </resources>
