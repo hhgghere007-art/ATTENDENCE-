@@ -37,10 +37,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Decode signing keystore
-        if: ${{ secrets.PMA_KEYSTORE_B64 != '' }}
         env:
           PMA_KEYSTORE_B64: ${{ secrets.PMA_KEYSTORE_B64 }}
         run: |
+          if [ -z "$PMA_KEYSTORE_B64" ]; then
+            echo "No keystore secret set; release APK will be unsigned."
+            exit 0
+          fi
           echo "$PMA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "PMA_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build release APK
