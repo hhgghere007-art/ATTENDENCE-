@@ -37,7 +37,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Decode signing keystore
-        if: ${{ env.PMA_KEYSTORE_B64 != '' }}
+        if: ${{ secrets.PMA_KEYSTORE_B64 != '' }}
         env:
           PMA_KEYSTORE_B64: ${{ secrets.PMA_KEYSTORE_B64 }}
         run: |
