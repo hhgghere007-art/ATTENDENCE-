@@ -51,8 +51,9 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - name: Report signing status
         run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          ls -l "$APK"
+          APK=$(ls app/build/outputs/apk/release/app-release*.apk | head -n 1)
+          echo "Release APK: $APK"
+          ls -l app/build/outputs/apk/release/
           if [ -n "$PMA_KEYSTORE_PATH" ]; then
             "$ANDROID_HOME"/build-tools/*/apksigner verify --verbose "$APK"
           else
