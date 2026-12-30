@@ -24,9 +24,9 @@ interface StudentDao {
 interface AttendanceDao {
     @Query("SELECT * FROM attendance WHERE classId = :classId AND date = :date")
     fun observeDay(classId: Long, date: String): Flow<List<AttendanceEntity>>
-    @Query("SELECT * FROM attendance WHERE studentId = :studentId ORDER BY date DESC")
     @Query("SELECT * FROM attendance ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<AttendanceEntity>>
+    @Query("SELECT * FROM attendance WHERE studentId = :studentId ORDER BY date DESC")
     fun observeStudent(studentId: Long): Flow<List<AttendanceEntity>>
     @Query("SELECT * FROM attendance WHERE classId = :classId AND date LIKE :month || '%'")
     fun observeMonth(classId: Long, month: String): Flow<List<AttendanceEntity>>
