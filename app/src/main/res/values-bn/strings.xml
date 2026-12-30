@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NEXORA TEACHER</string>
+    <string name="app_name">প্রাইম ম্যাথ একাডেমি</string>
     <string name="brand_tagline">শিক্ষকের কর্মক্ষেত্র</string>
 
     <!-- Navigation -->
@@ -43,7 +43,7 @@
     <string name="cd_clear">মুছে ফেলুন</string>
 
     <!-- Splash, setup and PIN lock -->
-    <string name="setup_title">NEXORA TEACHER-এ স্বাগতম</string>
+    <string name="setup_title">প্রাইম ম্যাথ একাডেমিতে স্বাগতম</string>
     <string name="setup_subtitle">এক ধাপে আপনার অফলাইন শিক্ষক কর্মক্ষেত্র সাজান।</string>
     <string name="your_name">আপনার নাম</string>
     <string name="continue_btn">এগিয়ে যান</string>
@@ -310,5 +310,24 @@
     <string name="more_classes_subtitle">শ্রেণি ও বিভাগ পরিচালনা</string>
     <string name="more_reports_subtitle">হাজিরা ও ফির সারসংক্ষেপ</string>
     <string name="more_settings_subtitle">চেহারা, ভাষা, পিন ও তথ্য</string>
-    <string name="more_footer">NEXORA TEACHER · অফলাইন কর্মক্ষেত্র</string>
+    <string name="more_footer">প্রাইম ম্যাথ একাডেমি · অফলাইন কর্মক্ষেত্র</string>
+    <!-- Prime Math Academy additions -->
+    <string name="pdf_brand">PRIME MATH ACADEMY</string>
+    <string name="splash_loading">আপনার কর্মক্ষেত্র খোলা হচ্ছে</string>
+    <string name="local_storage_note">আপনার সব তথ্য এই ডিভাইসে সংরক্ষিত হয়। অ্যাপটি ইন্টারনেট ছাড়াই পুরোপুরি কাজ করে।</string>
+    <string name="onboarding_intro">প্রাইম ম্যাথ একাডেমি আপনার ক্লাসের হাজিরা, শিক্ষার্থী ও ফি পরিশোধের হিসাব সহজে পরিচালনায় সাহায্য করে।</string>
+    <string name="dash_students">শিক্ষার্থী</string>
+    <string name="dash_collected">আদায়</string>
+    <string name="dash_outstanding">বকেয়া</string>
+    <string name="dash_collection_rate">%1$s%% আদায় হয়েছে (মোট %2$s)</string>
+    <string name="dash_no_payable">শিক্ষার্থীদের ফি নির্ধারণ করলে আদায়ের হিসাব দেখা যাবে।</string>
+    <string name="dash_today_empty">আজকের হাজিরা এখনও নেওয়া হয়নি</string>
+    <string name="dash_today_summary">আজ %1$d জন থেকে %2$d জনের হাজিরা নেওয়া হয়েছে</string>
+    <string name="dash_no_students_title">প্রথমে একটি ক্লাস শুরু করুন</string>
+    <string name="dash_no_students_body">একটি ক্লাস তৈরি করুন, তারপর শিক্ষার্থী যোগ করুন। হাজিরা, ফি ও প্রতিবেদন এখানে দেখা যাবে।</string>
+    <string name="dash_view_all">সব দেখুন</string>
+    <string name="dash_next_steps">পরবর্তী ধাপ</string>
+    <string name="about_tagline">শিক্ষকদের জন্য হাজিরা, শিক্ষার্থীর তথ্য ও ফি — সবকিছু এই ডিভাইসে সংরক্ষিত।</string>
+    <string name="about_developer_note">সব তথ্য এই ডিভাইসে একটি এনক্রিপ্টেড ডেটাবেসে সংরক্ষিত হয়।</string>
+
 </resources>

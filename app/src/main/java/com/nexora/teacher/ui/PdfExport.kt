@@ -20,13 +20,19 @@ private const val MARGIN = 40
 private const val TEXT_W = PAGE_W - MARGIN * 2
 
 /** Writes lines to an A4 PDF. StaticLayout shapes Bengali conjuncts correctly. */
-private fun writePdf(lines: List<String>, out: OutputStream) {
+private fun writePdf(brand: String, lines: List<String>, out: OutputStream) {
     val paint = TextPaint(Paint().apply { textSize = 11f; isAntiAlias = true })
     val doc = PdfDocument()
     try {
         var pageNo = 1
         var page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNo).create())
         var y = MARGIN.toFloat()
+        // Prime Math Academy masthead on the first page: wordmark plus a gold rule.
+        val brandPaint = Paint().apply { textSize = 16f; isFakeBoldText = true; isAntiAlias = true; color = 0xFF101B2D.toInt() }
+        val rulePaint = Paint().apply { color = 0xFFB9975B.toInt(); strokeWidth = 1.5f }
+        page.canvas.drawText(brand, MARGIN.toFloat(), y + 16f, brandPaint)
+        page.canvas.drawLine(MARGIN.toFloat(), y + 26f, (PAGE_W - MARGIN).toFloat(), y + 26f, rulePaint)
+        y += 40f
         fun newPage() {
             doc.finishPage(page)
             page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNo).create())
@@ -58,13 +64,14 @@ private fun writePdf(lines: List<String>, out: OutputStream) {
 @Composable
 fun rememberPdfExport(): (String, List<String>) -> Unit {
     val context = LocalContext.current
+    val brand = context.getString(R.string.pdf_brand)
     var pending by rememberSaveable { mutableStateOf(listOf<String>()) }
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/pdf")
     ) { uri ->
         if (uri != null) {
             val ok = runCatching {
-                context.contentResolver.openOutputStream(uri)!!.use { writePdf(pending, it) }
+                context.contentResolver.openOutputStream(uri)!!.use { writePdf(brand, pending, it) }
             }.isSuccess
             Toast.makeText(
                 context,

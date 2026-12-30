@@ -209,7 +209,7 @@ fun SettingsScreen(vm: SchoolViewModel) {
             NxSectionHeader(stringResource(R.string.about))
             NxCard {
                 Column(verticalArrangement = Arrangement.spacedBy(Ds.xs)) {
-                    Text("NEXORA TEACHER", style = t.cardTitle, color = p.textPrimary)
+                    Text(stringResource(R.string.app_name), style = t.cardTitle, color = p.textPrimary)
                     Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = t.supporting, color = p.textSecondary)
                     Text(stringResource(R.string.about_body), style = t.supporting, color = p.textSecondary)
                 }

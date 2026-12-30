@@ -64,8 +64,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** Convenience accessors so screens read `val p = palette()` / `val t = type()`. */
-@Composable fun palette(): NexoraPalette = LocalNexoraPalette.current
-@Composable fun type(): NexoraTypography = LocalNexoraTypography.current
+@Composable fun palette(): PmaPalette = LocalPmaPalette.current
+@Composable fun type(): PmaTypography = LocalPmaTypography.current
 
 // ---------------------------------------------------------------------------
 // Buttons

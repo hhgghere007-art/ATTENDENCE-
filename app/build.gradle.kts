@@ -8,11 +8,13 @@ android {
     namespace = "com.nexora.teacher"
     compileSdk = 35
     defaultConfig {
+        // Kept unchanged so Prime Math Academy installs as an upgrade over the
+        // existing app: changing applicationId would create a new, empty data sandbox.
         applicationId = "com.nexora.teacher"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "1.0.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

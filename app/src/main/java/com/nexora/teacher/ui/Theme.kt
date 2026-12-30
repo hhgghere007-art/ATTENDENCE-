@@ -10,14 +10,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.nexora.teacher.ui.design.LocalNexoraPalette
-import com.nexora.teacher.ui.design.LocalNexoraTypography
-import com.nexora.teacher.ui.design.NexoraDarkPalette
-import com.nexora.teacher.ui.design.NexoraLightPalette
-import com.nexora.teacher.ui.design.NexoraPalette
-import com.nexora.teacher.ui.design.nexoraTypography
+import com.nexora.teacher.ui.design.LocalPmaPalette
+import com.nexora.teacher.ui.design.LocalPmaTypography
+import com.nexora.teacher.ui.design.PmaDarkPalette
+import com.nexora.teacher.ui.design.PmaLightPalette
+import com.nexora.teacher.ui.design.PmaPalette
+import com.nexora.teacher.ui.design.pmaTypography
 
-private fun materialScheme(p: NexoraPalette, dark: Boolean) = if (dark) {
+private fun materialScheme(p: PmaPalette, dark: Boolean) = if (dark) {
     darkColorScheme(
         primary = p.accent, onPrimary = p.onAccent, primaryContainer = p.accentSoft,
         onPrimaryContainer = p.accent,
@@ -46,14 +46,14 @@ private fun materialScheme(p: NexoraPalette, dark: Boolean) = if (dark) {
 }
 
 /**
- * Applies the Nexora palette, typography and Material 3 scheme.
+ * Applies the Prime Math palette, typography and Material 3 scheme.
  * The in-app language is applied by the Activity (see [withAppLocale]) so that
  * string resources, dialogs and activity-result launchers all share one context.
  */
 @Composable
-fun NexoraTheme(choice: String, content: @Composable () -> Unit) {
+fun PmaTheme(choice: String, content: @Composable () -> Unit) {
     val dark = choice == "Dark" || (choice == "System" && isSystemInDarkTheme())
-    val palette = if (dark) NexoraDarkPalette else NexoraLightPalette
+    val palette = if (dark) PmaDarkPalette else PmaLightPalette
     val view = LocalView.current
     SideEffect {
         val window = (view.context as Activity).window
@@ -63,8 +63,8 @@ fun NexoraTheme(choice: String, content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(
-        LocalNexoraPalette provides palette,
-        LocalNexoraTypography provides nexoraTypography()
+        LocalPmaPalette provides palette,
+        LocalPmaTypography provides pmaTypography()
     ) {
         MaterialTheme(colorScheme = materialScheme(palette, dark), content = content)
     }

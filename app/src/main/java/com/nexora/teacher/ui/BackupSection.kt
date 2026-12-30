@@ -152,7 +152,7 @@ fun BackupSection(vm: BackupViewModel = viewModel()) {
             contentDescription = stringResource(R.string.backup_password)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm)) {
-            NxButton(onClick = { create.launch("nexora-teacher.nxt") }, enabled = ready) {
+            NxButton(onClick = { create.launch("prime-math-academy-backup.nxt") }, enabled = ready) {
                 Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(Ds.icon))
                 androidx.compose.material3.Text(stringResource(R.string.create_backup), style = t.body)
             }
@@ -161,7 +161,7 @@ fun BackupSection(vm: BackupViewModel = viewModel()) {
                 androidx.compose.material3.Text(stringResource(R.string.restore_backup), style = t.body)
             }
         }
-        NxTextButton(onClick = { csv.launch("students.csv") }, enabled = !vm.busy) {
+        NxTextButton(onClick = { csv.launch("prime-math-academy-students.csv") }, enabled = !vm.busy) {
             Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(Ds.icon))
             androidx.compose.material3.Text(stringResource(R.string.export_csv), style = t.body)
         }

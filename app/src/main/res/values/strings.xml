@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NEXORA TEACHER</string>
+    <string name="app_name">Prime Math Academy</string>
     <string name="brand_tagline">Teacher workspace</string>
 
     <!-- Navigation -->
@@ -43,7 +43,7 @@
     <string name="cd_clear">Clear</string>
 
     <!-- Splash, setup and PIN lock -->
-    <string name="setup_title">Welcome to NEXORA TEACHER</string>
+    <string name="setup_title">Welcome to Prime Math Academy</string>
     <string name="setup_subtitle">Set up your offline teaching workspace in one step.</string>
     <string name="your_name">Your name</string>
     <string name="continue_btn">Continue</string>
@@ -310,5 +310,24 @@
     <string name="more_classes_subtitle">Manage grades and sections</string>
     <string name="more_reports_subtitle">Attendance and fee summaries</string>
     <string name="more_settings_subtitle">Appearance, language, PIN and data</string>
-    <string name="more_footer">NEXORA TEACHER · Offline workspace</string>
+    <string name="more_footer">Prime Math Academy · Offline workspace</string>
+    <!-- Prime Math Academy additions -->
+    <string name="pdf_brand">PRIME MATH ACADEMY</string>
+    <string name="splash_loading">Opening your workspace</string>
+    <string name="local_storage_note">Everything you record is saved on this device. The app works fully offline.</string>
+    <string name="onboarding_intro">Prime Math Academy helps you manage attendance, students and fee payments for your classes.</string>
+    <string name="dash_students">Students</string>
+    <string name="dash_collected">Collected</string>
+    <string name="dash_outstanding">Outstanding</string>
+    <string name="dash_collection_rate">%1$s%% of %2$s collected</string>
+    <string name="dash_no_payable">Set fees for students to track collection.</string>
+    <string name="dash_today_empty">No attendance marked today</string>
+    <string name="dash_today_summary">%1$d of %2$d students marked today</string>
+    <string name="dash_no_students_title">Start with your first class</string>
+    <string name="dash_no_students_body">Create a class, add students, then attendance, fees and reports appear here.</string>
+    <string name="dash_view_all">View all</string>
+    <string name="dash_next_steps">Next steps</string>
+    <string name="about_tagline">Attendance, student records and fees for teachers, kept on this device.</string>
+    <string name="about_developer_note">All data is stored locally on this device in an encrypted database.</string>
+
 </resources>

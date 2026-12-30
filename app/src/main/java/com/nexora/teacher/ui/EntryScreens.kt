@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,26 +48,14 @@ import com.nexora.teacher.ui.design.Ds
 import com.nexora.teacher.ui.design.NxButton
 import com.nexora.teacher.ui.design.NxCard
 import com.nexora.teacher.ui.design.NxTextField
+import com.nexora.teacher.ui.design.PmaLogo
 import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
 
 /** Brand mark shared by splash, setup and lock screens. */
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = Ds.xxxl) {
-    val p = palette()
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(Ds.radiusLg))
-            .background(p.accentSoft),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            "N",
-            style = type().display.copy(color = p.accent),
-            textAlign = TextAlign.Center
-        )
-    }
+    PmaLogo(modifier = modifier, size = size)
 }
 
 @Composable
@@ -79,15 +70,29 @@ fun SplashScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.alpha(alpha.value)) {
-            BrandMark(size = 72.dp)
+            BrandMark(size = 80.dp)
         }
         Spacer(Modifier.height(Ds.lg))
         Box(Modifier.alpha(alpha.value)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("NEXORA TEACHER", style = t.screenTitle, color = p.textPrimary)
+                Text(stringResource(R.string.app_name), style = t.screenTitle, color = p.textPrimary)
                 Spacer(Modifier.height(Ds.xs))
                 Text(stringResource(R.string.brand_tagline), style = t.supporting, color = p.textSecondary)
             }
+        }
+        // Real loading state: shown only while the local settings are being read from Room.
+        Spacer(Modifier.height(Ds.xxxl))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Ds.sm),
+            modifier = Modifier.alpha(alpha.value)
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(Ds.lg),
+                strokeWidth = Ds.xs / 2,
+                color = p.accent
+            )
+            Text(stringResource(R.string.splash_loading), style = t.caption, color = p.textSecondary)
         }
     }
 }
@@ -106,7 +111,7 @@ fun SetupScreen(vm: SchoolViewModel) {
         Spacer(Modifier.height(Ds.xxl))
         Text(stringResource(R.string.setup_title), style = t.display, color = p.textPrimary)
         Spacer(Modifier.height(Ds.sm))
-        Text(stringResource(R.string.setup_subtitle), style = t.body, color = p.textSecondary)
+        Text(stringResource(R.string.onboarding_intro), style = t.body, color = p.textSecondary)
         Spacer(Modifier.height(Ds.xxl))
         NxTextField(
             value = name,
@@ -232,6 +237,7 @@ private fun PinKey(
 ) {
     val p = palette()
     val t = type()
+    val haptic = LocalHapticFeedback.current
     Box(
         modifier = Modifier.size(Ds.touch)
             .clip(RoundedCornerShape(Ds.radiusMd))
@@ -239,7 +245,10 @@ private fun PinKey(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 role = Role.Button,
-                onClick = onClick
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                }
             )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
