@@ -256,7 +256,7 @@ fun AttendanceScreen(vm: SchoolViewModel) {
                     }
                     vm.saveAttendance(items) {
                         saved = true
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
                 },
                 enabled = marks.isNotEmpty(),
