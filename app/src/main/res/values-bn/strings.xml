@@ -330,4 +330,13 @@
     <string name="about_tagline">শিক্ষকদের জন্য হাজিরা, শিক্ষার্থীর তথ্য ও ফি — সবকিছু এই ডিভাইসে সংরক্ষিত।</string>
     <string name="about_developer_note">সব তথ্য এই ডিভাইসে একটি এনক্রিপ্টেড ডেটাবেসে সংরক্ষিত হয়।</string>
 
+    <!-- Dashboard: needs attention and seven-day trend -->
+    <string name="dash_attention">যা দেখা দরকার</string>
+    <string name="dash_unmarked_today">আজ %1$s জনের হাজিরা নেওয়া হয়নি</string>
+    <string name="dash_students_dues">%1$s জন শিক্ষার্থীর ফি বকেয়া আছে</string>
+    <string name="dash_all_clear">আজকের হাজিরা নেওয়া হয়েছে এবং কোনো ফি বকেয়া নেই।</string>
+    <string name="dash_week_title">গত ৭ দিন</string>
+    <string name="dash_week_empty">গত ৭ দিনে কোনো হাজিরা নেওয়া হয়নি।</string>
+    <string name="dash_not_marked">নেওয়া হয়নি</string>
+    <string name="dash_week_day_cd">%1$s: হাজিরা %2$s</string>
 </resources>

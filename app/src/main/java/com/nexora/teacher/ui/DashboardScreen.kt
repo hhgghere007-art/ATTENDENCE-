@@ -8,12 +8,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.EventNote
@@ -31,12 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexora.teacher.R
 import com.nexora.teacher.data.local.AttendanceStatus
+import com.nexora.teacher.domain.Calculations
+import com.nexora.teacher.ui.Lang
 import com.nexora.teacher.ui.design.Ds
 import com.nexora.teacher.ui.design.NxButton
 import com.nexora.teacher.ui.design.NxCard
@@ -49,10 +54,15 @@ import com.nexora.teacher.ui.design.type
 import com.nexora.teacher.ui.format.formatDate
 import com.nexora.teacher.ui.format.formatMoney
 import com.nexora.teacher.ui.format.formatNumber
+import com.nexora.teacher.ui.format.formatPercent
 import com.nexora.teacher.ui.format.formatToday
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 private data class ActivityItem(val date: String, val text: String)
+
+/** One day of the 7-day trend. [rate] is null when nothing was marked that day. */
+private data class WeekDay(val day: LocalDate, val rate: Float?)
 
 /**
  * Teacher home. Every figure is computed from the local Room data supplied by [SchoolViewModel];
@@ -84,6 +94,22 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
     val collectedFraction = if (totalPayable > 0L) {
         (minOf(received, totalPayable).toDouble() / totalPayable.toDouble()).toFloat()
     } else 0f
+
+    // Pending work, computed from the same Room data as the figures above.
+    val paidByStudent = payments.groupBy { it.studentId }.mapValues { e -> e.value.sumOf { it.amountPaisa } }
+    val studentsWithDues = students.count { s -> s.totalPayablePaisa > (paidByStudent[s.id] ?: 0L) }
+    val unmarked = if (students.isEmpty()) 0 else maxOf(0, students.size - marked)
+
+    // Last 7 days, oldest first. Late counts as attended and leave is excluded (see Calculations).
+    val attendanceByDate = attendance.groupBy { it.date }
+    val week = (6 downTo 0).map { back ->
+        val day = LocalDate.now().minusDays(back.toLong())
+        val rows = attendanceByDate[day.toString()].orEmpty()
+        val pr = rows.count { it.status == AttendanceStatus.PRESENT }
+        val lt = rows.count { it.status == AttendanceStatus.LATE }
+        val ab = rows.count { it.status == AttendanceStatus.ABSENT }
+        WeekDay(day, if (pr + lt + ab == 0) null else (Calculations.attendancePercent(pr, lt, ab) / 100.0).toFloat())
+    }
 
     fun name(id: Long) = students.find { it.id == id }?.name.orEmpty()
     val recent = (payments.take(5).map {
@@ -137,6 +163,28 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
                         Icons.Outlined.ChevronRight, contentDescription = null,
                         tint = p.textSecondary, modifier = Modifier.size(Ds.iconLg)
                     )
+                }
+            }
+        }
+
+        // Pending work: only shown when it is true, so an empty list never reads as "all clear".
+        if (students.isNotEmpty() && unmarked == 0 && studentsWithDues == 0) {
+            item(key = "all_clear") {
+                NxCard {
+                    Text(stringResource(R.string.dash_all_clear), style = t.body, color = p.textPrimary)
+                }
+            }
+        } else if (unmarked > 0 || studentsWithDues > 0) {
+            item(key = "attention") {
+                NxCard {
+                    NxSectionHeader(stringResource(R.string.dash_attention))
+                    if (unmarked > 0) {
+                        AttentionRow(stringResource(R.string.dash_unmarked_today, formatNumber(unmarked))) { openTab(2) }
+                    }
+                    if (studentsWithDues > 0) {
+                        if (unmarked > 0) NxDivider()
+                        AttentionRow(stringResource(R.string.dash_students_dues, formatNumber(studentsWithDues))) { openTab(3) }
+                    }
                 }
             }
         }
@@ -231,6 +279,63 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
                 ) {
                     Icon(Icons.AutoMirrored.Outlined.EventNote, contentDescription = null, modifier = Modifier.size(Ds.icon))
                     Text(stringResource(R.string.action_mark_attendance), style = t.body)
+                }
+            }
+        }
+
+        // Seven-day attendance trend. Each bar is the real presence rate for that day.
+        item(key = "trend") {
+            NxCard {
+                NxSectionHeader(stringResource(R.string.dash_week_title))
+                if (week.all { it.rate == null }) {
+                    Text(
+                        stringResource(R.string.dash_week_empty),
+                        style = t.supporting, color = p.textSecondary,
+                        modifier = Modifier.padding(top = Ds.md)
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = Ds.md),
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(Ds.sm)
+                    ) {
+                        week.forEach { d ->
+                            val label = d.day.format(DateTimeFormatter.ofPattern("EEE", Lang.locale()))
+                            val pctText = d.rate?.let { formatPercent(it * 100.0) }
+                                ?: stringResource(R.string.dash_not_marked)
+                            val cellDescription = stringResource(R.string.dash_week_day_cd, label, pctText)
+                            Column(
+                                modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {
+                                    contentDescription = cellDescription
+                                },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(Ds.xs)
+                            ) {
+                                Text(
+                                    d.rate?.let { pctText } ?: "–",
+                                    style = t.caption, color = p.textSecondary,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                                )
+                                Box(
+                                    modifier = Modifier.fillMaxWidth().height(72.dp)
+                                        .clip(RoundedCornerShape(Ds.radiusSm))
+                                        .background(p.bgSecondary),
+                                    contentAlignment = Alignment.BottomCenter
+                                ) {
+                                    d.rate?.let { r ->
+                                        Box(
+                                            Modifier.fillMaxWidth().height((72f * r).dp)
+                                                .background(if (d.day == LocalDate.now()) p.accent else p.brand)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    label, style = t.caption, color = p.textSecondary,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -356,6 +461,21 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AttentionRow(text: String, onClick: () -> Unit) {
+    val p = palette()
+    val t = type()
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = Ds.touch)
+            .clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text, style = t.body, color = p.textPrimary, modifier = Modifier.weight(1f))
+        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(Ds.iconLg))
     }
 }
 

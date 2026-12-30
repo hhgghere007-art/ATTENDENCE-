@@ -330,4 +330,13 @@
     <string name="about_tagline">Attendance, student records and fees for teachers, kept on this device.</string>
     <string name="about_developer_note">All data is stored locally on this device in an encrypted database.</string>
 
+    <!-- Dashboard: needs attention and seven-day trend -->
+    <string name="dash_attention">Needs attention</string>
+    <string name="dash_unmarked_today">%1$s students not marked today</string>
+    <string name="dash_students_dues">%1$s students have outstanding fees</string>
+    <string name="dash_all_clear">Attendance is marked today and no fees are outstanding.</string>
+    <string name="dash_week_title">Last 7 days</string>
+    <string name="dash_week_empty">No attendance marked in the last 7 days.</string>
+    <string name="dash_not_marked">Not marked</string>
+    <string name="dash_week_day_cd">%1$s: %2$s attendance</string>
 </resources>
