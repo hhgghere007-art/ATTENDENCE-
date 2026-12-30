@@ -1,45 +1,45 @@
 package com.nexora.teacher.ui
 
-import androidx.compose.foundation.layout.*
+import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nexora.teacher.BuildConfig
+import com.nexora.teacher.R
 import com.nexora.teacher.security.Pin
-
-@Composable
-private fun PinField(value: String, label: String, onChange: (String) -> Unit) {
-    OutlinedTextField(value, onChange, label = { Text(tr(label)) }, singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
-}
-
-@Composable
-fun LockScreen(vm: SchoolViewModel) {
-    var pin by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf<String?>(null) }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        PinField(pin, "Enter PIN") { pin = it }
-        Button({ vm.unlock(pin) { message = it; pin = "" } }, enabled = Pin.valid(pin)) { Text(tr("Unlock")) }
-        message?.let { Text(tr(it), color = MaterialTheme.colorScheme.error) }
-    }
-}
-
-@Composable
-fun SetupScreen(vm: SchoolViewModel) {
-    var name by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-        Text(tr("Welcome to NEXORA TEACHER"), style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(name, { name = it }, label = { Text(tr("Your name")) }, singleLine = true)
-        Button({ vm.unlocked = true; vm.saveName(name) }, enabled = name.isNotBlank()) { Text(tr("Continue")) }
-    }
-}
+import com.nexora.teacher.ui.design.Ds
+import com.nexora.teacher.ui.design.NxButton
+import com.nexora.teacher.ui.design.NxCard
+import com.nexora.teacher.ui.design.NxFilterChip
+import com.nexora.teacher.ui.design.NxSectionHeader
+import com.nexora.teacher.ui.design.NxTextButton
+import com.nexora.teacher.ui.design.NxTextField
+import com.nexora.teacher.ui.design.palette
+import com.nexora.teacher.ui.design.type
 
 @Composable
 fun SettingsScreen(vm: SchoolViewModel) {
@@ -48,32 +48,174 @@ fun SettingsScreen(vm: SchoolViewModel) {
     var name by remember { mutableStateOf(current.teacherName) }
     var old by remember { mutableStateOf("") }
     var new by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<Int?>(null) }
     val hasPin = current.pinHash != null
+    val context = LocalContext.current
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(name, { name = it }, label = { Text(tr("Teacher name")) }, singleLine = true)
-        Button({ vm.saveName(name) }, enabled = name.isNotBlank()) { Text(tr("Save name")) }
-        Text(tr("Theme"))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("System", "Dark", "Light").forEach {
-                FilterChip(vm.theme == it, { vm.chooseTheme(it) }, { Text(tr(it)) })
+    val p = palette()
+    val t = type()
+
+    Column(
+        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState())
+            .padding(horizontal = Ds.screen),
+        verticalArrangement = Arrangement.spacedBy(Ds.xl)
+    ) {
+        Text(
+            stringResource(R.string.settings_title),
+            style = t.screenTitle, color = p.textPrimary,
+            modifier = Modifier.padding(top = Ds.lg)
+        )
+
+        // Profile
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.teacher_name_label))
+            Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm), verticalAlignment = Alignment.CenterVertically) {
+                NxTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = stringResource(R.string.teacher_name_label),
+                    modifier = Modifier.weight(1f),
+                    contentDescription = stringResource(R.string.teacher_name_label)
+                )
+                NxButton(onClick = { vm.saveName(name) }, enabled = name.isNotBlank()) {
+                    Text(stringResource(R.string.save_name), style = t.body)
+                }
             }
         }
-        Text(tr("App PIN (4–8 digits). A forgotten PIN cannot be recovered."))
-        if (hasPin) PinField(old, "Current PIN") { old = it }
-        PinField(new, "New PIN") { new = it }
-        Button({ vm.changePin(old, new) { message = it; old = ""; new = "" } },
-            enabled = Pin.valid(new)) { Text(tr(if (hasPin) "Change PIN" else "Set PIN")) }
-        if (hasPin) TextButton({ vm.changePin(old, "") { message = it; old = "" } },
-            enabled = Pin.valid(old)) { Text(tr("Remove PIN")) }
-        Text(tr(message))
-        Text(tr("Language"))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!Lang.bengali, { vm.chooseLanguage(false) }, { Text("English") })
-            FilterChip(Lang.bengali, { vm.chooseLanguage(true) }, { Text("বাংলা") })
+
+        // Appearance
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.appearance))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.sm)) {
+                    Text(stringResource(R.string.appearance_theme), style = t.supporting, color = p.textSecondary)
+                    Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm)) {
+                        NxFilterChip(
+                            selected = vm.theme == "System",
+                            onClick = { vm.chooseTheme("System") },
+                            label = stringResource(R.string.theme_system)
+                        )
+                        NxFilterChip(
+                            selected = vm.theme == "Dark",
+                            onClick = { vm.chooseTheme("Dark") },
+                            label = stringResource(R.string.theme_dark)
+                        )
+                        NxFilterChip(
+                            selected = vm.theme == "Light",
+                            onClick = { vm.chooseTheme("Light") },
+                            label = stringResource(R.string.theme_light)
+                        )
+                    }
+                }
+            }
         }
-        BackupSection()
+
+        // Language
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.language))
+            NxCard {
+                Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Language, contentDescription = null, tint = p.textSecondary,
+                        modifier = Modifier.size(Ds.icon))
+                    NxFilterChip(
+                        selected = !Lang.bengali,
+                        onClick = {
+                            vm.chooseLanguage(false)
+                            (context as? Activity)?.recreate()
+                        },
+                        label = stringResource(R.string.language_english)
+                    )
+                    NxFilterChip(
+                        selected = Lang.bengali,
+                        onClick = {
+                            vm.chooseLanguage(true)
+                            (context as? Activity)?.recreate()
+                        },
+                        label = stringResource(R.string.language_bengali)
+                    )
+                }
+            }
+        }
+
+        // Security
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.security))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Ds.sm)) {
+                        Icon(Icons.Outlined.Lock, contentDescription = null, tint = p.textSecondary,
+                            modifier = Modifier.size(Ds.icon))
+                        Text(
+                            stringResource(if (hasPin) R.string.pin_status_active else R.string.pin_status_off),
+                            style = t.body, color = p.textPrimary
+                        )
+                    }
+                    Text(stringResource(R.string.pin_security_note), style = t.caption, color = p.textSecondary)
+                    if (hasPin) {
+                        NxTextField(
+                            value = old,
+                            onValueChange = { old = it.filter(Char::isDigit) },
+                            label = stringResource(R.string.pin_current),
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            contentDescription = stringResource(R.string.pin_current)
+                        )
+                    }
+                    NxTextField(
+                        value = new,
+                        onValueChange = { new = it.filter(Char::isDigit) },
+                        label = stringResource(R.string.pin_new),
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        contentDescription = stringResource(R.string.pin_new)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm)) {
+                        NxButton(
+                            onClick = { vm.changePin(old, new) { message = it; old = ""; new = "" } },
+                            enabled = Pin.valid(new)
+                        ) {
+                            Text(stringResource(if (hasPin) R.string.change_pin else R.string.set_pin), style = t.body)
+                        }
+                        if (hasPin) {
+                            NxTextButton(
+                                onClick = { vm.changePin(old, "") { message = it; old = "" } },
+                                enabled = Pin.valid(old)
+                            ) {
+                                Text(stringResource(R.string.remove_pin), style = t.body)
+                            }
+                        }
+                    }
+                    message?.let {
+                        Text(stringResource(it), style = t.supporting, color = p.textSecondary)
+                    }
+                }
+            }
+        }
+
+        // Data
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.data_section))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+                    Text(stringResource(R.string.backup_restore), style = t.cardTitle, color = p.textPrimary)
+                    BackupSection()
+                }
+            }
+        }
+
+        // About
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.about))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.xs)) {
+                    Text("NEXORA TEACHER", style = t.cardTitle, color = p.textPrimary)
+                    Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = t.supporting, color = p.textSecondary)
+                    Text(stringResource(R.string.about_body), style = t.supporting, color = p.textSecondary)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = Ds.xl), horizontalArrangement = Arrangement.Center) {
+            Text(stringResource(R.string.more_footer), style = t.caption, color = p.textSecondary)
+        }
     }
 }

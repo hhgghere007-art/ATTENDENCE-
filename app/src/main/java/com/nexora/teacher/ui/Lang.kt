@@ -1,148 +1,28 @@
 package com.nexora.teacher.ui
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.util.Locale
 
+/** UI language state; English text lives in res/values and Bengali in res/values-bn. */
 object Lang {
     var bengali by mutableStateOf(false)
-    val words = mapOf(
-        "monthly records" to "মাসিক রেকর্ড",
-        "show students" to "শিক্ষার্থী দেখুন",
-        "home" to "হোম",
-        "students" to "শিক্ষার্থী",
-        "attendance" to "হাজিরা",
-        "fees" to "ফি",
-        "more" to "আরও",
-        "classes" to "শ্রেণি",
-        "reports" to "রিপোর্ট",
-        "settings" to "সেটিংস",
-        "back" to "ফিরে যান",
-        "add class" to "শ্রেণি যোগ করুন",
-        "class" to "শ্রেণি",
-        "name" to "নাম",
-        "save" to "সংরক্ষণ",
-        "cancel" to "বাতিল",
-        "edit" to "সম্পাদনা",
-        "delete" to "মুছুন",
-        "confirm delete" to "মোছা নিশ্চিত করুন",
-        "all" to "সব",
-        "search name or roll" to "নাম বা রোল খুঁজুন",
-        "add student" to "শিক্ষার্থী যোগ করুন",
-        "edit student" to "শিক্ষার্থী সম্পাদনা",
-        "sorted by name" to "নাম অনুযায়ী",
-        "sorted by roll" to "রোল অনুযায়ী",
-        "add a class first" to "আগে একটি শ্রেণি যোগ করুন",
-        "roll" to "রোল",
-        "phone (optional)" to "ফোন (ঐচ্ছিক)",
-        "attendance and payment records are deleted too." to "হাজিরা ও পেমেন্টের রেকর্ডও মুছে যাবে।",
-        "enter the student name" to "শিক্ষার্থীর নাম লিখুন",
-        "roll must be a positive number" to "রোল অবশ্যই ধনাত্মক সংখ্যা হবে",
-        "select a class" to "শ্রেণি বাছুন",
-        "invalid phone number" to "ফোন নম্বর সঠিক নয়",
-        "class already exists" to "শ্রেণিটি আগেই আছে",
-        "class has students or records" to "শ্রেণিতে শিক্ষার্থী বা রেকর্ড আছে",
-        "roll number already used in this class" to "এই শ্রেণিতে রোলটি আগেই আছে",
-        "could not delete" to "মোছা যায়নি",
-        "could not save attendance" to "হাজিরা সংরক্ষণ হয়নি",
-        "could not save payment" to "পেমেন্ট সংরক্ষণ হয়নি",
-        "could not delete payment" to "পেমেন্ট মোছা যায়নি",
-        "present" to "উপস্থিত",
-        "absent" to "অনুপস্থিত",
-        "late" to "দেরি",
-        "leave" to "ছুটি",
-        "show daily" to "দৈনিক দেখুন",
-        "show monthly" to "মাসিক দেখুন",
-        "no students in this class" to "এই শ্রেণিতে কোনো শিক্ষার্থী নেই",
-        "month" to "মাস",
-        "tap a student for full history." to "পূর্ণ ইতিহাস দেখতে শিক্ষার্থীর নামে চাপুন।",
-        "all present" to "সবাই উপস্থিত",
-        "saved" to "সংরক্ষিত",
-        "marked" to "চিহ্নিত",
-        "ok" to "ঠিক আছে",
-        "close" to "বন্ধ",
-        "received" to "গৃহীত",
-        "outstanding" to "বকেয়া",
-        "due" to "বকেয়া",
-        "advance" to "অগ্রিম",
-        "partial" to "আংশিক",
-        "unpaid" to "অপরিশোধিত",
-        "paid" to "পরিশোধিত",
-        "no fee set" to "ফি নির্ধারিত নেই",
-        "payable" to "প্রদেয়",
-        "total payable" to "মোট প্রদেয়",
-        "set payable" to "প্রদেয় সংরক্ষণ",
-        "add payment" to "পেমেন্ট যোগ করুন",
-        "receipt" to "রসিদ",
-        "payment" to "পেমেন্ট",
-        "amount (৳)" to "পরিমাণ (৳)",
-        "date (yyyy-mm-dd)" to "তারিখ (YYYY-MM-DD)",
-        "description" to "বিবরণ",
-        "cash" to "নগদ টাকা",
-        "bkash" to "বিকাশ",
-        "nagad" to "নগদ",
-        "bank" to "ব্যাংক",
-        "other" to "অন্যান্য",
-        "delete payment of" to "পেমেন্ট মুছবেন",
-        "daily attendance" to "দৈনিক হাজিরা",
-        "monthly attendance" to "মাসিক হাজিরা",
-        "student history" to "শিক্ষার্থীর ইতিহাস",
-        "total payments" to "মোট পেমেন্ট",
-        "unpaid students" to "অপরিশোধিত শিক্ষার্থী",
-        "partial payments" to "আংশিক পেমেন্ট",
-        "choose student" to "শিক্ষার্থী বাছুন",
-        "welcome" to "স্বাগতম",
-        "total students" to "মোট শিক্ষার্থী",
-        "present today" to "আজ উপস্থিত",
-        "absent today" to "আজ অনুপস্থিত",
-        "late today" to "আজ দেরি",
-        "money received" to "মোট গৃহীত",
-        "outstanding due" to "মোট বকেয়া",
-        "recent activity" to "সাম্প্রতিক কার্যক্রম",
-        "nothing yet" to "এখনও কিছু নেই",
-        "enter pin" to "পিন দিন",
-        "unlock" to "আনলক",
-        "wrong pin" to "ভুল পিন",
-        "too many attempts. wait 30 seconds" to "অনেকবার ভুল হয়েছে। ৩০ সেকেন্ড অপেক্ষা করুন",
-        "welcome to nexora teacher" to "NEXORA TEACHER-এ স্বাগতম",
-        "your name" to "আপনার নাম",
-        "continue" to "এগিয়ে যান",
-        "teacher name" to "শিক্ষকের নাম",
-        "save name" to "নাম সংরক্ষণ",
-        "theme" to "থিম",
-        "system" to "সিস্টেম",
-        "dark" to "ডার্ক",
-        "light" to "লাইট",
-        "language" to "ভাষা",
-        "app pin (4–8 digits). a forgotten pin cannot be recovered." to "অ্যাপ পিন (৪–৮ সংখ্যা)। ভুলে যাওয়া পিন উদ্ধার করা যায় না।",
-        "current pin" to "বর্তমান পিন",
-        "new pin" to "নতুন পিন",
-        "change pin" to "পিন পরিবর্তন",
-        "set pin" to "পিন সেট করুন",
-        "remove pin" to "পিন সরান",
-        "current pin is wrong" to "বর্তমান পিন ভুল",
-        "pin removed" to "পিন সরানো হয়েছে",
-        "pin saved" to "পিন সংরক্ষিত",
-        "backup & restore" to "ব্যাকআপ ও পুনরুদ্ধার",
-        "keep the password safe. a backup cannot be opened without it." to "পাসওয়ার্ড নিরাপদে রাখুন। এটি ছাড়া ব্যাকআপ খোলা যাবে না।",
-        "backup password (8+)" to "ব্যাকআপ পাসওয়ার্ড (৮+)",
-        "create backup" to "ব্যাকআপ তৈরি করুন",
-        "restore backup" to "ব্যাকআপ পুনরুদ্ধার",
-        "export students (csv, not encrypted)" to "শিক্ষার্থী তালিকা (CSV, এনক্রিপ্ট নয়)",
-        "working…" to "কাজ চলছে…",
-        "backup saved" to "ব্যাকআপ সংরক্ষিত",
-        "backup failed" to "ব্যাকআপ ব্যর্থ",
-        "could not open: wrong password or damaged file" to "খোলা যায়নি: ভুল পাসওয়ার্ড বা নষ্ট ফাইল",
-        "data restored" to "তথ্য পুনরুদ্ধার হয়েছে",
-        "restore failed. your data was not changed" to "পুনরুদ্ধার ব্যর্থ। আপনার তথ্য অপরিবর্তিত আছে",
-        "csv exported" to "CSV তৈরি হয়েছে",
-        "export failed" to "এক্সপোর্ট ব্যর্থ",
-        "replace all data?" to "সব তথ্য প্রতিস্থাপন করবেন?",
-        "replace" to "প্রতিস্থাপন",
-        "current records will be replaced by this backup." to "বর্তমান রেকর্ডের জায়গায় এই ব্যাকআপের তথ্য বসবে।",
-    )
+
+    fun locale(): Locale = if (bengali) Locale("bn", "BD") else Locale.ENGLISH
 }
 
-/** Translates display text only; stored values stay in English. */
-fun tr(text: String): String =
-    if (Lang.bengali) Lang.words[text.lowercase()] ?: text else text
+const val PREFS_UI = "ui"
+const val KEY_BENGALI = "bengali"
+const val KEY_THEME = "theme"
+
+/** Wraps the activity context so string resources and locale formatting follow the in-app language. */
+fun Context.withAppLocale(bengali: Boolean): Context {
+    val locale = if (bengali) Locale("bn", "BD") else Locale.ENGLISH
+    Locale.setDefault(locale)
+    val config = Configuration(resources.configuration)
+    config.setLocale(locale)
+    return createConfigurationContext(config)
+}

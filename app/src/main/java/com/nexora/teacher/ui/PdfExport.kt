@@ -2,34 +2,55 @@ package com.nexora.teacher.ui
 
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
+import com.nexora.teacher.R
 import java.io.OutputStream
 
+private const val PAGE_W = 595
+private const val PAGE_H = 842
+private const val MARGIN = 40
+private const val TEXT_W = PAGE_W - MARGIN * 2
+
+/** Writes lines to an A4 PDF. StaticLayout shapes Bengali conjuncts correctly. */
 private fun writePdf(lines: List<String>, out: OutputStream) {
-    val paint = Paint().apply { textSize = 11f; isAntiAlias = true }
-    // Wrap long lines to the printable width of an A4 page (595 x 842 points).
-    val wrapped = lines.flatMap { line ->
-        var rest = line
-        buildList {
-            do {
-                val n = paint.breakText(rest, true, 515f, null).coerceAtLeast(1)
-                add(rest.take(n))
-                rest = rest.drop(n)
-            } while (rest.isNotEmpty())
-        }
-    }
+    val paint = TextPaint(Paint().apply { textSize = 11f; isAntiAlias = true })
     val doc = PdfDocument()
     try {
-        wrapped.chunked(48).forEachIndexed { i, chunk ->
-            val page = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
-            chunk.forEachIndexed { row, text -> page.canvas.drawText(text, 40f, 50f + row * 16f, paint) }
+        var pageNo = 1
+        var page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNo).create())
+        var y = MARGIN.toFloat()
+        fun newPage() {
             doc.finishPage(page)
+            page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNo).create())
+            y = MARGIN.toFloat()
         }
+        lines.forEach { line ->
+            val layout = StaticLayout.Builder.obtain(line, 0, line.length, paint, TEXT_W)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(0f, 1.15f)
+                .setIncludePad(false)
+                .build()
+            var offset = 0
+            while (offset < layout.lineCount) {
+                val lineHeight = layout.getLineBottom(offset) - layout.getLineTop(offset)
+                if (y + lineHeight > PAGE_H - MARGIN) newPage()
+                page.canvas.save()
+                page.canvas.translate(MARGIN.toFloat(), y)
+                layout.draw(page.canvas, line, offset, offset + 1)
+                page.canvas.restore()
+                y += lineHeight
+                offset++
+            }
+        }
+        doc.finishPage(page)
         doc.writeTo(out)
     } finally {
         doc.close()
@@ -48,7 +69,11 @@ fun rememberPdfExport(): (String, List<String>) -> Unit {
             val ok = runCatching {
                 context.contentResolver.openOutputStream(uri)!!.use { writePdf(pending, it) }
             }.isSuccess
-            Toast.makeText(context, if (ok) "PDF saved" else "Could not save PDF", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                context,
+                context.getString(if (ok) R.string.report_saved_pdf else R.string.report_failed_pdf),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
     return { name, lines ->

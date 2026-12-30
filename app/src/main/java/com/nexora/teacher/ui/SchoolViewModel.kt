@@ -3,6 +3,7 @@ package com.nexora.teacher.ui
 import android.app.Application
 import android.database.sqlite.SQLiteConstraintException
 import android.os.SystemClock
+import com.nexora.teacher.R
 import com.nexora.teacher.security.Pin
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,9 +25,10 @@ class SchoolViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val students = db.students().observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    var error by mutableStateOf<String?>(null)
+    /** String resource id of the last write error, or null. Resolved in the UI locale. */
+    var error by mutableStateOf<Int?>(null)
 
-    private fun write(conflict: String, done: () -> Unit, block: suspend () -> Unit) {
+    private fun write(conflict: Int, done: () -> Unit, block: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 block()
@@ -42,41 +44,41 @@ class SchoolViewModel(app: Application) : AndroidViewModel(app) {
     fun attendanceMonth(classId: Long, month: String) = db.attendance().observeMonth(classId, month)
     fun attendanceHistory(studentId: Long) = db.attendance().observeStudent(studentId)
     fun saveAttendance(items: List<AttendanceEntity>, done: () -> Unit) =
-        write("Could not save attendance", done) { db.attendance().save(items) }
+        write(R.string.error_save_attendance, done) { db.attendance().save(items) }
 
     val payments = db.payments().observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     /** An edit voids the old row and adds a new one, so history is kept. */
-    fun savePayment(item: PaymentEntity, done: () -> Unit) = write("Could not save payment", done) {
+    fun savePayment(item: PaymentEntity, done: () -> Unit) = write(R.string.error_save_payment, done) {
         db.withTransaction {
             if (item.id != 0L) db.payments().softDelete(item.id)
             db.payments().insert(item.copy(id = 0))
         }
     }
-    fun deletePayment(id: Long) = write("Could not delete payment", {}) { db.payments().softDelete(id) }
+    fun deletePayment(id: Long) = write(R.string.error_delete_payment, {}) { db.payments().softDelete(id) }
 
     val attendance = db.attendance().observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     /** Null while loading; a blank name means first-launch setup is needed. */
     val settings = db.settings().observe().map { it ?: TeacherSettingsEntity() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    private val prefs = app.getSharedPreferences("ui", 0)
-    var theme by mutableStateOf(prefs.getString("theme", "System")!!)
+    private val prefs = app.getSharedPreferences(PREFS_UI, 0)
+    var theme by mutableStateOf(prefs.getString(KEY_THEME, "System")!!)
         private set
     var unlocked by mutableStateOf(false)
     var stoppedAt = 0L
     private var failures = 0
     private var blockedUntil = 0L
 
-    init { Lang.bengali = prefs.getBoolean("bengali", false) }
+    init { Lang.bengali = prefs.getBoolean(KEY_BENGALI, false) }
 
     fun chooseLanguage(bengali: Boolean) {
         Lang.bengali = bengali
-        prefs.edit().putBoolean("bengali", bengali).apply()
+        prefs.edit().putBoolean(KEY_BENGALI, bengali).apply()
     }
     fun chooseTheme(value: String) {
         theme = value
-        prefs.edit().putString("theme", value).apply()
+        prefs.edit().putString(KEY_THEME, value).apply()
     }
     fun saveName(name: String) {
         val current = settings.value ?: return
@@ -87,8 +89,9 @@ class SchoolViewModel(app: Application) : AndroidViewModel(app) {
         val hash = s.pinHash ?: return true
         return withContext(Dispatchers.Default) { Pin.verify(pin, s.pinSalt!!, hash) }
     }
-    fun unlock(pin: String, result: (String?) -> Unit) {
-        if (SystemClock.elapsedRealtime() < blockedUntil) return result("Too many attempts. Wait 30 seconds")
+    /** Result is an error string resource id, or null on success. */
+    fun unlock(pin: String, result: (Int?) -> Unit) {
+        if (SystemClock.elapsedRealtime() < blockedUntil) return result(R.string.pin_too_many)
         viewModelScope.launch {
             if (matches(pin)) {
                 failures = 0
@@ -99,31 +102,31 @@ class SchoolViewModel(app: Application) : AndroidViewModel(app) {
                     failures = 0
                     blockedUntil = SystemClock.elapsedRealtime() + 30_000
                 }
-                result("Wrong PIN")
+                result(R.string.pin_wrong)
             }
         }
     }
-    /** An empty new PIN removes the lock. */
-    fun changePin(old: String, new: String, result: (String) -> Unit) {
+    /** Result is a message string resource id (success or error). An empty new PIN removes the lock. */
+    fun changePin(old: String, new: String, result: (Int) -> Unit) {
         viewModelScope.launch {
-            if (!matches(old)) return@launch result("Current PIN is wrong")
+            if (!matches(old)) return@launch result(R.string.pin_current_wrong)
             val salt = if (new.isEmpty()) null else Pin.newSalt()
             val hash = salt?.let { withContext(Dispatchers.Default) { Pin.hash(new, it) } }
             db.settings().save(settings.value!!.copy(pinHash = hash, pinSalt = salt))
             unlocked = true
-            result(if (new.isEmpty()) "PIN removed" else "PIN saved")
+            result(if (new.isEmpty()) R.string.pin_removed else R.string.pin_saved)
         }
     }
 
-    fun saveClass(item: ClassEntity, done: () -> Unit) = write("Class already exists", done) {
+    fun saveClass(item: ClassEntity, done: () -> Unit) = write(R.string.error_duplicate_class, done) {
         if (item.id == 0L) db.classes().insert(item) else db.classes().update(item)
     }
     fun deleteClass(item: ClassEntity, done: () -> Unit) =
-        write("Class has students or records", done) { db.classes().delete(item) }
+        write(R.string.error_delete_class, done) { db.classes().delete(item) }
     fun saveStudent(item: StudentEntity, done: () -> Unit) =
-        write("Roll number already used in this class", done) {
+        write(R.string.error_duplicate_roll, done) {
             if (item.id == 0L) db.students().insert(item) else db.students().update(item)
         }
     fun deleteStudent(item: StudentEntity, done: () -> Unit) =
-        write("Could not delete", done) { db.students().delete(item) }
+        write(R.string.error_delete_student, done) { db.students().delete(item) }
 }

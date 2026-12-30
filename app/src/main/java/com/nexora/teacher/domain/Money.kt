@@ -8,5 +8,13 @@ object Money {
         ?.toBigDecimal()?.movePointRight(2)?.longValueExact()
 
     fun plain(paisa: Long): String = paisa.toBigDecimal().movePointLeft(2).toPlainString()
-    fun format(paisa: Long): String = "৳" + plain(paisa)
+
+    /** Grouped display form, e.g. ৳1,500. */
+    fun format(paisa: Long): String = "৳" + grouped(plain(paisa))
+
+    private fun grouped(text: String): String {
+        val parts = text.split('.')
+        val whole = parts[0].reversed().chunked(3).joinToString(",").reversed()
+        return if (parts.size > 1) "$whole.${parts[1]}" else whole
+    }
 }
