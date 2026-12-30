@@ -18,7 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Receipt
@@ -288,7 +288,7 @@ private fun StudentFees(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Ds.sm)
         ) {
-            NxIconButton(onClick = onBack, icon = Icons.Outlined.ArrowBack,
+            NxIconButton(onClick = onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = stringResource(R.string.cd_back))
             Text(student.name, style = t.screenTitle, color = p.textPrimary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)

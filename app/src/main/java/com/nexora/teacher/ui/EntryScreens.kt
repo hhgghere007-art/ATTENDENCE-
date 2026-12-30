@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Backspace
+import androidx.compose.material.icons.automirrored.outlined.Backspace
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Icon
@@ -198,7 +198,7 @@ fun LockScreen(vm: SchoolViewModel) {
                         "" -> Spacer(Modifier.size(Ds.touch))
                         "del" -> PinKey(
                             label = stringResource(R.string.pin_delete),
-                            icon = { Icon(Icons.Outlined.Backspace, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(Ds.iconLg)) },
+                            icon = { Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = null, tint = p.textSecondary, modifier = Modifier.size(Ds.iconLg)) },
                             onClick = { pin = pin.dropLast(1); error = null }
                         )
                         else -> PinKey(

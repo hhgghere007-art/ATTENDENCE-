@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.Icon
@@ -194,7 +194,7 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
                 NxSectionHeader(stringResource(R.string.quick_actions))
                 Row(horizontalArrangement = Arrangement.spacedBy(Ds.sm)) {
                     NxButton(onClick = { openTab(2) }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Outlined.EventNote, contentDescription = null, modifier = Modifier.size(Ds.icon))
+                        Icon(Icons.AutoMirrored.Outlined.EventNote, contentDescription = null, modifier = Modifier.size(Ds.icon))
                         Text(stringResource(R.string.action_mark_attendance), style = t.caption, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     NxSecondaryButton(onClick = { openTab(1) }, modifier = Modifier.weight(1f)) {

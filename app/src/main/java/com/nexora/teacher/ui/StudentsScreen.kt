@@ -22,7 +22,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -132,7 +132,7 @@ fun StudentsScreen(vm: SchoolViewModel) {
                     )
                 }
                 NxTextButton(onClick = { byName = !byName }) {
-                    Icon(Icons.Outlined.Sort, contentDescription = null, modifier = Modifier.size(Ds.icon))
+                    Icon(Icons.AutoMirrored.Outlined.Sort, contentDescription = null, modifier = Modifier.size(Ds.icon))
                     Text(
                         stringResource(if (byName) R.string.sort_by_name else R.string.sort_by_roll),
                         style = t.supporting

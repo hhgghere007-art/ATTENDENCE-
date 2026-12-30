@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Text
@@ -75,7 +75,7 @@ fun StudentDetails(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                NxIconButton(onClick = onBack, icon = Icons.Outlined.ArrowBack,
+                NxIconButton(onClick = onBack, icon = Icons.AutoMirrored.Outlined.ArrowBack,
                     contentDescription = stringResource(R.string.cd_back))
                 Row(horizontalArrangement = Arrangement.spacedBy(Ds.xs)) {
                     NxIconButton(onClick = onEdit, icon = Icons.Outlined.Edit,

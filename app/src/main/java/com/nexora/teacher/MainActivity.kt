@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Payments
@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         val tabs = listOf(
             R.string.nav_home to Icons.Outlined.Home,
             R.string.nav_students to Icons.Outlined.People,
-            R.string.nav_attendance to Icons.Outlined.EventNote,
+            R.string.nav_attendance to Icons.AutoMirrored.Outlined.EventNote,
             R.string.nav_fees to Icons.Outlined.Payments,
             R.string.nav_more to Icons.Outlined.MoreHoriz
         )
