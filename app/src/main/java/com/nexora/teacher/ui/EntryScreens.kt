@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.nexora.teacher.R
 import com.nexora.teacher.security.Pin
 import com.nexora.teacher.ui.design.Ds
@@ -78,7 +79,7 @@ fun SplashScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.alpha(alpha.value)) {
-            BrandMark(size = androidx.compose.ui.unit.Dp(72))
+            BrandMark(size = 72.dp)
         }
         Spacer(Modifier.height(Ds.lg))
         Box(Modifier.alpha(alpha.value)) {

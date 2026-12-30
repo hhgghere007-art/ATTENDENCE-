@@ -11,11 +11,17 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private fun digitsLocale(): Locale = Lang.locale()
+private val bengaliDigits = "০১২৩৪৫৬৭৮৯"
 
+/** Locale used for month names and date shapes. */
+private fun dateLocale(): Locale = Lang.locale()
+
+/**
+ * Numbers use fixed English symbols so grouping is always `1,500`; digits are
+ * converted to Bengali numerals afterwards when the UI is in Bengali.
+ */
 private fun decimalFormat(minFraction: Int, maxFraction: Int): DecimalFormat {
-    val symbols = DecimalFormatSymbols(digitsLocale())
-    if (Lang.bengali) symbols.digits = "০১২৩৪৫৬৭৮৯".toCharArray()
+    val symbols = DecimalFormatSymbols(Locale.ENGLISH)
     return DecimalFormat("#,##0", symbols).apply {
         minimumFractionDigits = minFraction
         maximumFractionDigits = maxFraction
@@ -23,25 +29,25 @@ private fun decimalFormat(minFraction: Int, maxFraction: Int): DecimalFormat {
     }
 }
 
+private fun withBengaliDigits(text: String): String =
+    if (!Lang.bengali) text
+    else text.map { c -> val i = bengaliDigits.indexOf(c); if (i >= 0) '0' + i else c }.joinToString("")
+
 /** Localized number (Bengali numerals when the UI is in Bengali). */
 fun formatNumber(value: Number, decimals: Int = 0): String =
-    decimalFormat(decimals, decimals).format(value)
+    withBengaliDigits(decimalFormat(decimals, decimals).format(value))
 
 fun formatMoney(paisa: Long): String {
     val amount = BigDecimal(paisa).movePointLeft(2)
     val decimals = if (amount.scale() > 0 && amount.stripTrailingZeros().scale() > 0) 2 else 0
-    return "৳" + decimalFormat(decimals, 2).format(amount)
+    return "৳" + withBengaliDigits(decimalFormat(decimals, 2).format(amount))
 }
 
+/** Plain ASCII form for documents and spreadsheets. */
 fun formatPlainMoney(paisa: Long): String =
     decimalFormat(0, 2).format(BigDecimal(paisa).movePointLeft(2))
 
-fun formatPercent(value: Double): String = "%.0f%%".format(value).let { text ->
-    if (Lang.bengali) {
-        val digits = "০১২৩৪৫৬৭৮৯"
-        text.map { if (it.isDigit()) digits[it - '0'] else it }.joinToString("")
-    } else text
-}
+fun formatPercent(value: Double): String = withBengaliDigits("%.0f%%".format(value))
 
 private fun dateFormatter(pattern: String, locale: Locale): DateTimeFormatter =
     DateTimeFormatter.ofPattern(pattern, locale)
@@ -50,29 +56,24 @@ private fun dateFormatter(pattern: String, locale: Locale): DateTimeFormatter =
 fun formatDate(iso: String): String = runCatching {
     val date = LocalDate.parse(iso)
     val pattern = if (Lang.bengali) "d MMMM yyyy" else "d MMM yyyy"
-    date.format(dateFormatter(pattern, digitsLocale()))
+    date.format(dateFormatter(pattern, dateLocale()))
 }.getOrDefault(iso)
 
 fun formatShortDate(iso: String): String = runCatching {
-    val date = LocalDate.parse(iso)
-    val pattern = if (Lang.bengali) "d MMM" else "d MMM"
-    date.format(dateFormatter(pattern, digitsLocale()))
+    LocalDate.parse(iso).format(dateFormatter("d MMM", dateLocale()))
 }.getOrDefault(iso)
 
 fun formatMonth(isoYearMonth: String): String = runCatching {
-    YearMonth.parse(isoYearMonth)
-        .format(dateFormatter("MMMM yyyy", digitsLocale()))
+    YearMonth.parse(isoYearMonth).format(dateFormatter("MMMM yyyy", dateLocale()))
 }.getOrDefault(isoYearMonth)
 
 fun formatToday(): String = LocalDate.now().let { date ->
     val pattern = if (Lang.bengali) "EEEE, d MMMM yyyy" else "EEEE, d MMM yyyy"
-    date.format(dateFormatter(pattern, digitsLocale()))
+    date.format(dateFormatter(pattern, dateLocale()))
 }
 
 @Composable
 fun rememberLocale(): Locale = LocalContext.current.resources.configuration.locales[0]
-
-private val bengaliDigits = "০১২৩৪৫৬৭৮৯"
 
 /** Converts Bengali numerals to ASCII so numeric fields can parse them. */
 fun normalizeDigits(text: String): String =

@@ -350,10 +350,24 @@ private fun StudentFees(
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Ds.lg)) {
                 items(history, key = { it.id }) { payment ->
+                    val receiptLines = listOf(
+                        stringResource(R.string.receipt) + " #${payment.id}",
+                        "",
+                        "${stringResource(R.string.student_name)}: ${student.name} " +
+                            "(${stringResource(R.string.roll_label)} ${student.roll})",
+                        "${stringResource(R.string.payment_date)}: ${payment.date}",
+                        "${stringResource(R.string.amount_taka)}: ${formatMoney(payment.amountPaisa)}",
+                        "${stringResource(R.string.payment_method)}: ${payment.method}",
+                        "${stringResource(R.string.description)}: ${payment.description}",
+                        "${stringResource(R.string.remaining_balance)}: " +
+                            if (due < 0) "${stringResource(R.string.advance)} ${formatMoney(-due)}"
+                            else "${stringResource(R.string.due)} ${formatMoney(due)}"
+                    )
+                    val rowDescription = stringResource(R.string.cd_payment_row, formatMoney(payment.amountPaisa))
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .clickable { vm.error = null; editing = payment }
-                            .semantics { contentDescription = stringResource(R.string.cd_payment_row, formatMoney(payment.amountPaisa)) }
+                            .semantics { contentDescription = rowDescription }
                             .padding(vertical = Ds.md),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Ds.sm)
@@ -368,19 +382,7 @@ private fun StudentFees(
                             )
                         }
                         NxIconButton(
-                            onClick = {
-                                export("receipt-${payment.id}", listOf(
-                                    stringResource(R.string.receipt) + " #${payment.id}", "",
-                                    "${stringResource(R.string.student_name)}: ${student.name} (${stringResource(R.string.roll_label)} ${student.roll})",
-                                    "${stringResource(R.string.payment_date)}: ${payment.date}",
-                                    "${stringResource(R.string.amount_taka)}: ${formatMoney(payment.amountPaisa)}",
-                                    "${stringResource(R.string.payment_method)}: ${payment.method}",
-                                    "${stringResource(R.string.description)}: ${payment.description}",
-                                    "${stringResource(R.string.remaining_balance)}: " +
-                                        if (due < 0) "${stringResource(R.string.advance)} ${formatMoney(-due)}"
-                                        else "${stringResource(R.string.due)} ${formatMoney(due)}"
-                                ))
-                            },
+                            onClick = { export("receipt-${payment.id}", receiptLines) },
                             icon = Icons.Outlined.Receipt,
                             contentDescription = stringResource(R.string.cd_receipt, formatMoney(payment.amountPaisa))
                         )

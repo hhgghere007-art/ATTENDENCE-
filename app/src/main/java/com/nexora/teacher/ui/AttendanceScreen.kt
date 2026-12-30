@@ -351,12 +351,11 @@ private fun AttendanceRow(
                 val selected = mark == status
                 val color = statusColor(status)
                 val soft = statusSoftColor(status)
+                val description = stringResource(R.string.cd_mark_status, student.name, statusLabel(status))
                 Row(
                     modifier = Modifier.weight(1f)
                         .heightIn(min = Ds.touch)
-                        .semantics {
-                            contentDescription = stringResource(R.string.cd_mark_status, student.name, statusLabel(status))
-                        }
+                        .semantics { contentDescription = description }
                         .clickable { onMark(status) }
                         .background(
                             if (selected) soft else p.surface,

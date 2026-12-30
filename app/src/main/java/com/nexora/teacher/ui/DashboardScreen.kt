@@ -112,15 +112,14 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
                     }
                     // Segmented bar: present / late / absent / leave
                     val total = maxOf(1, marked)
+                    val chartDescription = stringResource(
+                        R.string.attendance_chart_cd, present, absent, late, leave
+                    )
                     Row(
                         modifier = Modifier.fillMaxWidth().height(Ds.sm)
                             .clip(RoundedCornerShape(Ds.radiusSm))
                             .background(p.bgSecondary)
-                            .semantics {
-                                contentDescription = stringResource(
-                                    R.string.attendance_chart_cd, present, absent, late, leave
-                                )
-                            }
+                            .semantics { contentDescription = chartDescription }
                     ) {
                         if (present > 0) Box(Modifier.weight(present.toFloat() / total).fillMaxSize().background(p.success))
                         if (late > 0) Box(Modifier.weight(late.toFloat() / total).fillMaxSize().background(p.warning))

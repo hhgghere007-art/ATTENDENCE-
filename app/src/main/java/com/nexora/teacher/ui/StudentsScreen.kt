@@ -201,10 +201,11 @@ private fun StudentRow(
 ) {
     val p = palette()
     val t = type()
+    val description = stringResource(R.string.cd_student_row, student.name)
     Row(
         modifier = Modifier.fillMaxWidth()
             .clickable(onClick = onOpen)
-            .semantics { contentDescription = stringResource(R.string.cd_student_row, student.name) }
+            .semantics { contentDescription = description }
             .padding(vertical = Ds.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Ds.md)

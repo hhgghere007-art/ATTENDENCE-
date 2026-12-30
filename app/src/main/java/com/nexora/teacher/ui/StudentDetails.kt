@@ -115,10 +115,10 @@ fun StudentDetails(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        SummaryStat(stringResource(R.string.present_count), present, p.success, Modifier.weight(1f))
-                        SummaryStat(stringResource(R.string.absent_count), absent, p.error, Modifier.weight(1f))
-                        SummaryStat(stringResource(R.string.late_count), late, p.warning, Modifier.weight(1f))
-                        SummaryStat(stringResource(R.string.leave_count), leave, p.textSecondary, Modifier.weight(1f))
+                        SummaryStat(stringResource(R.string.present_count), present.toLong(), p.success, Modifier.weight(1f))
+                        SummaryStat(stringResource(R.string.absent_count), absent.toLong(), p.error, Modifier.weight(1f))
+                        SummaryStat(stringResource(R.string.late_count), late.toLong(), p.warning, Modifier.weight(1f))
+                        SummaryStat(stringResource(R.string.leave_count), leave.toLong(), p.textSecondary, Modifier.weight(1f))
                     }
                 }
             }

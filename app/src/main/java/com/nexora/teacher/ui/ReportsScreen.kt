@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexora.teacher.R
+import com.nexora.teacher.data.local.AttendanceStatus
+import com.nexora.teacher.data.local.PaymentMethod
 import com.nexora.teacher.domain.FeeStatus
 import com.nexora.teacher.domain.ReportLabels
 import com.nexora.teacher.domain.Reports
@@ -68,6 +71,8 @@ fun ReportsScreen(vm: SchoolViewModel) {
     val valid = runCatching { LocalDate.parse(date) }.isSuccess
     val month = date.take(7)
 
+    val statusLabels = AttendanceStatus.entries.associateWith { statusLabel(it) }
+    val methodLabels = PaymentMethod.entries.associateWith { paymentMethodLabel(it) }
     val labels = ReportLabels(
         present = stringResource(R.string.status_present),
         absent = stringResource(R.string.status_absent),
@@ -78,8 +83,11 @@ fun ReportsScreen(vm: SchoolViewModel) {
         total = stringResource(R.string.total_paid),
         payable = stringResource(R.string.payable),
         due = stringResource(R.string.due),
-        statusText = { statusLabel(it) },
-        methodText = { paymentMethodLabel(it) }
+        statusText = { statusLabels[it] ?: it.name },
+        methodText = { methodLabels[it] ?: it.name }
+    )
+    val generatedOn = stringResource(
+        R.string.report_generated_on, formatDate(LocalDate.now().toString())
     )
 
     val scopedClasses = classes.filter { classFilter == null || it.id == classFilter }
@@ -208,7 +216,7 @@ fun ReportsScreen(vm: SchoolViewModel) {
                     ReportKind.UNPAID -> "unpaid"
                     ReportKind.PARTIAL -> "partial"
                 }
-                export(file, listOf(title, stringResource(R.string.report_generated_on, formatDate(LocalDate.now().toString())), "") + lines)
+                export(file, listOf(title, generatedOn, "") + lines)
             },
             enabled = valid && lines.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(vertical = Ds.md)

@@ -38,17 +38,14 @@ private fun writePdf(lines: List<String>, out: OutputStream) {
                 .setLineSpacing(0f, 1.15f)
                 .setIncludePad(false)
                 .build()
-            var offset = 0
-            while (offset < layout.lineCount) {
-                val lineHeight = layout.getLineBottom(offset) - layout.getLineTop(offset)
-                if (y + lineHeight > PAGE_H - MARGIN) newPage()
-                page.canvas.save()
-                page.canvas.translate(MARGIN.toFloat(), y)
-                layout.draw(page.canvas, line, offset, offset + 1)
-                page.canvas.restore()
-                y += lineHeight
-                offset++
-            }
+            val lineHeight = layout.height.toFloat()
+            // A line is kept whole; long reports simply continue on the next page.
+            if (y + lineHeight > PAGE_H - MARGIN) newPage()
+            page.canvas.save()
+            page.canvas.translate(MARGIN.toFloat(), y)
+            layout.draw(page.canvas)
+            page.canvas.restore()
+            y += lineHeight
         }
         doc.finishPage(page)
         doc.writeTo(out)

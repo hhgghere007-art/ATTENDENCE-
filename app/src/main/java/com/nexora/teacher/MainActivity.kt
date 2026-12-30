@@ -94,18 +94,17 @@ class MainActivity : ComponentActivity() {
         val p = palette()
         val t = type()
         val tabs = listOf(
-            Triple(R.string.nav_home, Icons.Outlined.Home) to { DashboardScreen(vm) { tab = it } },
-            Triple(R.string.nav_students, Icons.Outlined.People) to { StudentsScreen(vm) },
-            Triple(R.string.nav_attendance, Icons.Outlined.EventNote) to { AttendanceScreen(vm) },
-            Triple(R.string.nav_fees, Icons.Outlined.Payments) to { FeesScreen(vm) },
-            Triple(R.string.nav_more, Icons.Outlined.MoreHoriz) to { MoreScreen(vm) }
+            R.string.nav_home to Icons.Outlined.Home,
+            R.string.nav_students to Icons.Outlined.People,
+            R.string.nav_attendance to Icons.Outlined.EventNote,
+            R.string.nav_fees to Icons.Outlined.Payments,
+            R.string.nav_more to Icons.Outlined.MoreHoriz
         )
         Scaffold(
             containerColor = p.bg,
             bottomBar = {
                 NavigationBar(containerColor = p.bgSecondary) {
-                    tabs.forEachIndexed { i, (meta, _) ->
-                        val (labelRes, icon) = meta
+                    tabs.forEachIndexed { i, (labelRes, icon) ->
                         NavigationBarItem(
                             selected = tab == i,
                             onClick = { tab = i; vm.error = null },
@@ -124,7 +123,13 @@ class MainActivity : ComponentActivity() {
             }
         ) { padding ->
             Box(Modifier.padding(padding).background(p.bg)) {
-                tabs[tab].second()
+                when (tab) {
+                    0 -> DashboardScreen(vm) { tab = it }
+                    1 -> StudentsScreen(vm)
+                    2 -> AttendanceScreen(vm)
+                    3 -> FeesScreen(vm)
+                    else -> MoreScreen(vm)
+                }
             }
         }
     }

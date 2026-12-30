@@ -96,7 +96,7 @@ data class NexoraTypography(
 fun nexoraTypography(): NexoraTypography {
     val boost: TextUnit = if (Lang.bengali) 4.sp else 0.sp
     fun style(size: TextUnit, weight: FontWeight, line: TextUnit, tabular: Boolean = false) =
-        defaultStyle(size, weight, line + boost, tabular)
+        defaultStyle(size, weight, (line.value + boost.value).sp, tabular)
     return NexoraTypography(
         display = style(28.sp, FontWeight.SemiBold, 34.sp),
         screenTitle = style(22.sp, FontWeight.SemiBold, 28.sp),

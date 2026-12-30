@@ -39,7 +39,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextButtonDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -138,7 +137,7 @@ fun NxTextButton(
             .semantics { if (contentDescription != null) this.contentDescription = contentDescription },
         enabled = enabled,
         shape = RoundedCornerShape(Ds.radiusMd),
-        colors = TextButtonDefaults.textButtonColors(
+        colors = ButtonDefaults.textButtonColors(
             contentColor = p.accent, disabledContentColor = p.textSecondary
         ),
         contentPadding = PaddingValues(horizontal = Ds.md, vertical = Ds.xs),
@@ -210,9 +209,6 @@ fun NxTextField(
         shape = RoundedCornerShape(Ds.radiusMd),
         textStyle = t.body.copy(color = p.textPrimary),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedIndicatorColor = p.accent,
-            unfocusedIndicatorColor = p.border,
-            errorIndicatorColor = p.error,
             focusedContainerColor = p.surface,
             unfocusedContainerColor = p.surface,
             errorContainerColor = p.surface,
