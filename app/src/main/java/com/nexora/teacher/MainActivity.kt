@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.SaveableStateProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -36,6 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nexora.teacher.ui.AttendanceScreen
 import com.nexora.teacher.ui.DashboardScreen
 import com.nexora.teacher.ui.FeesScreen
+import com.nexora.teacher.ui.KEY_BENGALI
+import com.nexora.teacher.ui.PREFS_UI
 import com.nexora.teacher.ui.Lang
 import com.nexora.teacher.ui.LockScreen
 import com.nexora.teacher.ui.MoreScreen
