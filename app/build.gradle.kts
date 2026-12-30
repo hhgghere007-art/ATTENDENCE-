@@ -21,6 +21,27 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    // Release signing reads CI secrets through environment variables. When they are absent,
+    // the release APK is still assembled but left unsigned (it cannot be installed).
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("PMA_KEYSTORE_PATH")
+            if (!ks.isNullOrBlank()) {
+                storeFile = file(ks)
+                storePassword = System.getenv("PMA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PMA_KEY_ALIAS")
+                keyPassword = System.getenv("PMA_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (!System.getenv("PMA_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
     buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests { isIncludeAndroidResources = true } }
 }
