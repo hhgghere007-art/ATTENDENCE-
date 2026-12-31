@@ -49,7 +49,8 @@ jobs:
           # Diagnostics: length and whitespace count only, never the value.
           WS=$(printf %s "$PMA_KEYSTORE_B64" | tr -cd ' \t\r\n' | wc -c)
           echo "PMA_KEYSTORE_B64 length=${#PMA_KEYSTORE_B64} whitespace_chars=$WS"
-          if ! printf %s "$PMA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"; then
+          # Pasted values often carry stray spaces or line breaks; base64 has none, so strip them.
+          if ! printf %s "$PMA_KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > "$RUNNER_TEMP/release.jks"; then
             echo "::error::PMA_KEYSTORE_B64 is not valid base64 (length ${#PMA_KEYSTORE_B64}, whitespace $WS). Re-copy the single-line output of: base64 -w 0 prime-math-release.jks"
             exit 1
           fi
