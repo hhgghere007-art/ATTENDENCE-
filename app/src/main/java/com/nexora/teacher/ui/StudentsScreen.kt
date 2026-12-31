@@ -59,6 +59,8 @@ import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
 import com.nexora.teacher.ui.format.formatNumber
 import com.nexora.teacher.ui.format.normalizeDigits
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
 
 @Composable
 fun StudentsScreen(vm: SchoolViewModel) {
@@ -111,7 +113,8 @@ fun StudentsScreen(vm: SchoolViewModel) {
                 value = query,
                 onValueChange = { query = it },
                 placeholder = stringResource(R.string.search_name_or_roll),
-                contentDescription = stringResource(R.string.cd_search)
+                contentDescription = stringResource(R.string.cd_search),
+                modifier = Modifier.tutorialAnchor(TutorialTarget.StudentSearch)
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = Ds.sm)

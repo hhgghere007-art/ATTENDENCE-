@@ -41,6 +41,7 @@ import com.nexora.teacher.ui.design.NxTextButton
 import com.nexora.teacher.ui.design.NxTextField
 import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
+import com.nexora.teacher.ui.design.NxSecondaryButton
 
 @Composable
 fun SettingsScreen(vm: SchoolViewModel) {
@@ -200,6 +201,19 @@ fun SettingsScreen(vm: SchoolViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
                     Text(stringResource(R.string.backup_restore), style = t.cardTitle, color = p.textPrimary)
                     BackupSection()
+                }
+            }
+        }
+
+        // Help: replays the welcome tour. Records and settings are not changed.
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.settings_tutorial_title))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+                    Text(stringResource(R.string.settings_tutorial_body), style = t.supporting, color = p.textSecondary)
+                    NxSecondaryButton(onClick = { vm.replayTutorial() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_replay_tutorial), style = t.body)
+                    }
                 }
             }
         }

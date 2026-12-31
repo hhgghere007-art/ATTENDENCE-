@@ -344,4 +344,33 @@
     <string name="fees_collection_last6">Collections, last 6 months</string>
     <string name="fees_chart_empty">No collections in the last 6 months.</string>
     <string name="fees_month_cd">%1$s: %2$s collected</string>
+    <!-- Welcome gift and one-time tour -->
+    <string name="gift_eyebrow">A LITTLE GIFT</string>
+    <string name="gift_by">Gifted by Maruf ♡</string>
+    <string name="gift_continue">Continue</string>
+    <string name="tutorial_welcome_title">Welcome to Prime Math Academy</string>
+    <string name="tutorial_welcome_body">Let\'s take a quick look at how to manage your academy.</string>
+    <string name="tutorial_start">Start Tutorial</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_back">Back</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_finish">Finish</string>
+    <string name="tutorial_progress">%1$s of %2$s</string>
+    <string name="tour_dashboard_title">Dashboard</string>
+    <string name="tour_dashboard_body">See your total students, today\'s attendance, fees received and outstanding dues in one place.</string>
+    <string name="tour_students_title">Student register</string>
+    <string name="tour_students_body">Search by name or roll and filter by class. Tap a student to edit or delete them. Use the add button to register a new student.</string>
+    <string name="tour_attendance_title">Attendance</string>
+    <string name="tour_attendance_body">Mark each student as Present, Absent, Late or Leave, then save. Use All present to mark everyone at once. Pick another date to view or edit earlier records.</string>
+    <string name="tour_fees_title">Fees &amp; payments</string>
+    <string name="tour_fees_body">Track total payable, paid and due amounts. Record a payment with the student, amount, date and method.</string>
+    <string name="tour_classes_title">Classes</string>
+    <string name="tour_classes_body">Create and organise your classes. Each student belongs to one class.</string>
+    <string name="tour_reports_title">Reports</string>
+    <string name="tour_reports_body">Open daily or monthly attendance, payment and due reports, then export them as PDF.</string>
+    <string name="tour_settings_title">Settings</string>
+    <string name="tour_settings_body">Choose language and theme, set a PIN lock, and create or restore encrypted backups. You can replay this tour here.</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_body">Replay the guided tour of the main screens. Your records will not change.</string>
+    <string name="settings_replay_tutorial">Replay tutorial</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -29,6 +30,9 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,6 +60,12 @@ import com.nexora.teacher.ui.design.PmaLogo
 import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
 import com.nexora.teacher.ui.withAppLocale
+import com.nexora.teacher.ui.tutorial.LocalTutorialAnchors
+import com.nexora.teacher.ui.tutorial.TutorialAnchors
+import com.nexora.teacher.ui.tutorial.TutorialFlow
+import com.nexora.teacher.ui.tutorial.TutorialLayer
+import com.nexora.teacher.ui.tutorial.TutorialPhase
+import com.nexora.teacher.ui.tutorial.TutorialState
 
 class MainActivity : ComponentActivity() {
     private val vm: SchoolViewModel by viewModels()
@@ -100,6 +110,10 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Main() {
         var tab by rememberSaveable { mutableStateOf(0) }
+        val tutorial by vm.tutorial.collectAsStateWithLifecycle()
+        val anchors = remember { TutorialAnchors() }
+        val activeStep = tutorial?.takeIf { it.phase == TutorialPhase.Steps }?.let { TutorialFlow.steps[it.step] }
+        LaunchedEffect(Unit) { vm.evaluateTutorial() }
         val p = palette()
         val t = type()
         val tabs = listOf(
@@ -110,8 +124,19 @@ class MainActivity : ComponentActivity() {
             R.string.nav_more to Icons.Outlined.MoreHoriz
         )
         val select: (Int) -> Unit = { tab = it; vm.error = null }
+        // Each tour step opens the tab that holds its target.
+        LaunchedEffect(activeStep) { activeStep?.let { select(it.tab) } }
+        val phase = tutorial?.phase ?: TutorialPhase.Hidden
+        BackHandler(enabled = phase != TutorialPhase.Hidden) {
+            when (phase) {
+                TutorialPhase.Gift -> vm.tutorialContinue()
+                TutorialPhase.Steps -> if ((tutorial?.step ?: 0) > 0) vm.tutorialBack() else vm.tutorialSkip()
+                else -> vm.tutorialSkip()
+            }
+        }
 
         // Window width, not device type, decides the navigation chrome (see Ds.railBreakpoint).
+        CompositionLocalProvider(LocalTutorialAnchors provides anchors) {
         BoxWithConstraints(Modifier.fillMaxSize().background(p.bg)) {
             if (maxWidth >= Ds.railBreakpoint) {
                 Row(Modifier.fillMaxSize()) {
@@ -135,7 +160,9 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
-                    Box(Modifier.weight(1f).fillMaxSize().background(p.bg)) { TabContent(tab, select) }
+                    Box(Modifier.weight(1f).fillMaxSize().background(p.bg)) {
+                        TabContent(tab, select, activeStep?.tab == TutorialFlow.TAB_MORE)
+                    }
                 }
             } else {
                 Scaffold(
@@ -160,20 +187,33 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { padding ->
-                    Box(Modifier.padding(padding).fillMaxSize().background(p.bg)) { TabContent(tab, select) }
+                    Box(Modifier.padding(padding).fillMaxSize().background(p.bg)) {
+                        TabContent(tab, select, activeStep?.tab == TutorialFlow.TAB_MORE)
+                    }
                 }
             }
+            TutorialLayer(
+                state = tutorial ?: TutorialState(TutorialPhase.Hidden),
+                anchors = anchors,
+                compact = maxWidth < Ds.railBreakpoint,
+                onGiftContinue = vm::tutorialContinue,
+                onStart = vm::tutorialStart,
+                onBack = vm::tutorialBack,
+                onNext = vm::tutorialNext,
+                onSkip = vm::tutorialSkip
+            )
+        }
         }
     }
 
     @Composable
-    private fun TabContent(tab: Int, select: (Int) -> Unit) {
+    private fun TabContent(tab: Int, select: (Int) -> Unit, tutorialOnMore: Boolean) {
         when (tab) {
             0 -> DashboardScreen(vm, select)
             1 -> StudentsScreen(vm)
             2 -> AttendanceScreen(vm)
             3 -> FeesScreen(vm)
-            else -> MoreScreen(vm)
+            else -> MoreScreen(vm, forceRoot = tutorialOnMore)
         }
     }
 }

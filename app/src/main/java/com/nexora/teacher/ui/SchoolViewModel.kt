@@ -12,8 +12,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.nexora.teacher.data.local.*
+import com.nexora.teacher.data.prefs.TutorialStore
+import com.nexora.teacher.ui.tutorial.TutorialFlow
+import com.nexora.teacher.ui.tutorial.TutorialPhase
+import com.nexora.teacher.ui.tutorial.TutorialState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -71,6 +78,53 @@ class SchoolViewModel(app: Application) : AndroidViewModel(app) {
     private var blockedUntil = 0L
 
     init { Lang.bengali = prefs.getBoolean(KEY_BENGALI, false) }
+
+    // One-time welcome flow. Null until the stored flags are read, so nothing flashes on launch.
+    private val tutorialStore = TutorialStore.from(app)
+    private val tutorialState = MutableStateFlow<TutorialState?>(null)
+    val tutorial: StateFlow<TutorialState?> = tutorialState.asStateFlow()
+    private var tutorialEvaluated = false
+
+    /** Runs once per process, when the main shell first appears. Marks the gift as shown when it is displayed. */
+    fun evaluateTutorial() {
+        if (tutorialEvaluated) return
+        tutorialEvaluated = true
+        viewModelScope.launch {
+            val stored = tutorialStore.read()
+            val initial = TutorialFlow.initial(stored.giftSeen, stored.completed)
+            if (initial.phase == TutorialPhase.Gift) tutorialStore.markGiftSeen()
+            tutorialState.value = initial
+        }
+    }
+
+    private fun moveTutorial(next: TutorialState) {
+        val previous = tutorialState.value ?: return
+        tutorialState.value = next
+        if (TutorialFlow.endsTour(previous, next)) {
+            viewModelScope.launch { tutorialStore.markCompleted() }
+        }
+    }
+
+    fun tutorialContinue() {
+        tutorialState.value?.let { moveTutorial(TutorialFlow.continueFromGift(it)) }
+    }
+    fun tutorialStart() {
+        tutorialState.value?.let { moveTutorial(TutorialFlow.start(it)) }
+    }
+    fun tutorialNext() {
+        tutorialState.value?.let { moveTutorial(TutorialFlow.next(it)) }
+    }
+    fun tutorialBack() {
+        tutorialState.value?.let { moveTutorial(TutorialFlow.back(it)) }
+    }
+    fun tutorialSkip() {
+        tutorialState.value?.let { moveTutorial(TutorialFlow.skip(it)) }
+    }
+
+    /** Opens the intro card again. Records, settings and the completed flag are left untouched. */
+    fun replayTutorial() {
+        if (tutorialState.value != null) tutorialState.value = TutorialFlow.replay()
+    }
 
     fun chooseLanguage(bengali: Boolean) {
         Lang.bengali = bengali

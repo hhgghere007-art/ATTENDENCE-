@@ -344,4 +344,33 @@
     <string name="fees_collection_last6">আদায়, গত ৬ মাস</string>
     <string name="fees_chart_empty">গত ৬ মাসে কোনো আদায় নেই।</string>
     <string name="fees_month_cd">%1$s: %2$s আদায়</string>
+    <!-- Welcome gift and one-time tour -->
+    <string name="gift_eyebrow">একটি ছোট উপহার</string>
+    <string name="gift_by">মারুফের পক্ষ থেকে উপহার ♡</string>
+    <string name="gift_continue">চালিয়ে যান</string>
+    <string name="tutorial_welcome_title">প্রাইম ম্যাথ একাডেমিতে স্বাগতম</string>
+    <string name="tutorial_welcome_body">আপনার একাডেমি কীভাবে পরিচালনা করবেন, তা দ্রুত একবার দেখে নিন।</string>
+    <string name="tutorial_start">টিউটোরিয়াল শুরু করুন</string>
+    <string name="tutorial_skip">এড়িয়ে যান</string>
+    <string name="tutorial_back">পেছনে</string>
+    <string name="tutorial_next">পরবর্তী</string>
+    <string name="tutorial_finish">শেষ করুন</string>
+    <string name="tutorial_progress">%1$s / %2$s</string>
+    <string name="tour_dashboard_title">ড্যাশবোর্ড</string>
+    <string name="tour_dashboard_body">মোট শিক্ষার্থী, আজকের হাজিরা, আদায় হওয়া ফি ও বকেয়া এক জায়গায় দেখুন।</string>
+    <string name="tour_students_title">শিক্ষার্থী তালিকা</string>
+    <string name="tour_students_body">নাম বা রোল দিয়ে খুঁজুন এবং শ্রেণি অনুযায়ী ফিল্টার করুন। কোনো শিক্ষার্থীকে ট্যাপ করে সম্পাদনা বা মুছে ফেলুন। নতুন শিক্ষার্থী যোগ করতে যোগ বোতাম ব্যবহার করুন।</string>
+    <string name="tour_attendance_title">হাজিরা</string>
+    <string name="tour_attendance_body">প্রতিটি শিক্ষার্থীকে উপস্থিত, অনুপস্থিত, দেরি বা ছুটি হিসেবে চিহ্নিত করে সংরক্ষণ করুন। সবাই উপস্থিত দিয়ে একবারে সবাইকে চিহ্নিত করুন। আগের হাজিরা দেখতে বা সম্পাদনা করতে অন্য তারিখ বেছে নিন।</string>
+    <string name="tour_fees_title">ফি ও পেমেন্ট</string>
+    <string name="tour_fees_body">মোট প্রদেয়, পরিশোধিত ও বকেয়ার হিসাব দেখুন। শিক্ষার্থী, পরিমাণ, তারিখ ও মাধ্যম দিয়ে পেমেন্ট নথিভুক্ত করুন।</string>
+    <string name="tour_classes_title">শ্রেণি</string>
+    <string name="tour_classes_body">শ্রেণি তৈরি ও সাজান। প্রতিটি শিক্ষার্থী একটি শ্রেণিতে যুক্ত থাকে।</string>
+    <string name="tour_reports_title">রিপোর্ট</string>
+    <string name="tour_reports_body">দৈনিক বা মাসিক হাজিরা, পেমেন্ট ও বকেয়ার রিপোর্ট খুলুন, তারপর PDF হিসেবে রপ্তানি করুন।</string>
+    <string name="tour_settings_title">সেটিংস</string>
+    <string name="tour_settings_body">ভাষা ও থিম বেছে নিন, PIN লক সেট করুন এবং এনক্রিপ্টেড ব্যাকআপ তৈরি বা পুনরুদ্ধার করুন। এখান থেকেই এই টিউটোরিয়াল আবার দেখা যাবে।</string>
+    <string name="settings_tutorial_title">টিউটোরিয়াল</string>
+    <string name="settings_tutorial_body">প্রধান স্ক্রিনগুলোর নির্দেশিকা আবার দেখুন। আপনার তথ্য পরিবর্তন হবে না।</string>
+    <string name="settings_replay_tutorial">টিউটোরিয়াল আবার দেখুন</string>
 </resources>

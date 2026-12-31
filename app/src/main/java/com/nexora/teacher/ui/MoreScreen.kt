@@ -33,11 +33,16 @@ import com.nexora.teacher.ui.design.NxDivider
 import com.nexora.teacher.ui.design.NxIconButton
 import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
-fun MoreScreen(vm: SchoolViewModel) {
+fun MoreScreen(vm: SchoolViewModel, forceRoot: Boolean = false) {
     var page by rememberSaveable { mutableStateOf("") }
     BackHandler(page.isNotEmpty()) { page = "" }
+    // The tour points at rows on this root list, so show it while the tour is here.
+    LaunchedEffect(forceRoot) { if (forceRoot) page = "" }
 
     val p = palette()
     val t = type()
@@ -81,19 +86,22 @@ fun MoreScreen(vm: SchoolViewModel) {
             icon = Icons.Outlined.School,
             title = stringResource(R.string.classes_title),
             subtitle = stringResource(R.string.more_classes_subtitle),
-            onClick = { vm.error = null; page = "Classes" }
+            onClick = { vm.error = null; page = "Classes" },
+            anchor = TutorialTarget.MoreClasses
         )
         MoreRow(
             icon = Icons.Outlined.Assessment,
             title = stringResource(R.string.reports_title),
             subtitle = stringResource(R.string.more_reports_subtitle),
-            onClick = { vm.error = null; page = "Reports" }
+            onClick = { vm.error = null; page = "Reports" },
+            anchor = TutorialTarget.MoreReports
         )
         MoreRow(
             icon = Icons.Outlined.Settings,
             title = stringResource(R.string.settings_title),
             subtitle = stringResource(R.string.more_settings_subtitle),
-            onClick = { vm.error = null; page = "Settings" }
+            onClick = { vm.error = null; page = "Settings" },
+            anchor = TutorialTarget.MoreSettings
         )
         Text(
             stringResource(R.string.more_footer),
@@ -108,12 +116,14 @@ private fun MoreRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     subtitle: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    anchor: TutorialTarget? = null
 ) {
     val p = palette()
     val t = type()
     Row(
         modifier = Modifier.fillMaxWidth()
+            .tutorialAnchor(anchor)
             .clickable(onClick = onClick)
             .padding(vertical = Ds.md),
         verticalAlignment = Alignment.CenterVertically,

@@ -58,6 +58,8 @@ import com.nexora.teacher.ui.format.formatPercent
 import com.nexora.teacher.ui.format.formatToday
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
 
 private data class ActivityItem(val date: String, val text: String)
 
@@ -147,6 +149,7 @@ fun DashboardScreen(vm: SchoolViewModel, openTab: (Int) -> Unit) {
         // Students: a single tappable row, not a repeated stat card.
         item(key = "students") {
             NxCard(
+                modifier = Modifier.tutorialAnchor(TutorialTarget.DashboardOverview),
                 onClick = { openTab(1) },
                 contentDescription = "${stringResource(R.string.dash_students)} ${formatNumber(students.size)}"
             ) {

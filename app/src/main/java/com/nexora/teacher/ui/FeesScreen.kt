@@ -78,6 +78,8 @@ import com.nexora.teacher.ui.format.formatMonth
 import com.nexora.teacher.ui.format.formatNumber
 import com.nexora.teacher.ui.format.normalizeDigits
 import java.time.LocalDate
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
 
 private fun feeStatusOf(s: StudentEntity, paidAmounts: List<Long>): FeeStatus? =
     if (s.totalPayablePaisa == 0L && paidAmounts.isEmpty()) null
@@ -220,7 +222,7 @@ fun FeesScreen(vm: SchoolViewModel) {
             modifier = Modifier.padding(vertical = Ds.lg)
         )
         // Financial summary band
-        NxCard {
+        NxCard(modifier = Modifier.tutorialAnchor(TutorialTarget.FeesSummary)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 FinanceStat(stringResource(R.string.total_payable), formatMoney(totalPayable), p.textPrimary, Modifier.weight(1f))
                 FinanceStat(stringResource(R.string.total_paid), formatMoney(totalPaid), p.success, Modifier.weight(1f))

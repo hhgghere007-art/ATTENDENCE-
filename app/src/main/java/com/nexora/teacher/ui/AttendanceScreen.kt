@@ -70,6 +70,8 @@ import com.nexora.teacher.ui.format.formatPercent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
 
 private fun summaryText(
     records: List<AttendanceEntity>,
@@ -210,7 +212,7 @@ fun AttendanceScreen(vm: SchoolViewModel) {
             var saved by remember(classId, day) { mutableStateOf(false) }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tutorialAnchor(TutorialTarget.AttendanceActions),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
