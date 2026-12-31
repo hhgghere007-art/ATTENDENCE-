@@ -41,6 +41,7 @@ import com.nexora.teacher.ui.design.NxTextButton
 import com.nexora.teacher.ui.design.NxTextField
 import com.nexora.teacher.ui.design.palette
 import com.nexora.teacher.ui.design.type
+import com.nexora.teacher.ui.design.NxSecondaryButton
 
 @Composable
 fun SettingsScreen(vm: SchoolViewModel) {
@@ -204,12 +205,25 @@ fun SettingsScreen(vm: SchoolViewModel) {
             }
         }
 
+        // Help: replays the welcome tour. Records and settings are not changed.
+        Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+            NxSectionHeader(stringResource(R.string.settings_tutorial_title))
+            NxCard {
+                Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
+                    Text(stringResource(R.string.settings_tutorial_body), style = t.supporting, color = p.textSecondary)
+                    NxSecondaryButton(onClick = { vm.replayTutorial() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_replay_tutorial), style = t.body)
+                    }
+                }
+            }
+        }
+
         // About
         Column(verticalArrangement = Arrangement.spacedBy(Ds.md)) {
             NxSectionHeader(stringResource(R.string.about))
             NxCard {
                 Column(verticalArrangement = Arrangement.spacedBy(Ds.xs)) {
-                    Text("NEXORA TEACHER", style = t.cardTitle, color = p.textPrimary)
+                    Text(stringResource(R.string.app_name), style = t.cardTitle, color = p.textPrimary)
                     Text(stringResource(R.string.app_version, BuildConfig.VERSION_NAME), style = t.supporting, color = p.textSecondary)
                     Text(stringResource(R.string.about_body), style = t.supporting, color = p.textSecondary)
                 }

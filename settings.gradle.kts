@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "NEXORA-TEACHER"
+rootProject.name = "PRIME-MATH-ACADEMY"
 include(":app")

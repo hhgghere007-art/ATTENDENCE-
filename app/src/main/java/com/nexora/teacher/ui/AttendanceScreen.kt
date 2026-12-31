@@ -21,7 +21,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +70,8 @@ import com.nexora.teacher.ui.format.formatPercent
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import com.nexora.teacher.ui.tutorial.TutorialTarget
+import com.nexora.teacher.ui.tutorial.tutorialAnchor
 
 private fun summaryText(
     records: List<AttendanceEntity>,
@@ -78,6 +87,7 @@ private fun summaryText(
 
 @Composable
 fun AttendanceScreen(vm: SchoolViewModel) {
+    val haptic = LocalHapticFeedback.current
     val classes by vm.classes.collectAsStateWithLifecycle()
     val students by vm.students.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<Long?>(null) }
@@ -202,7 +212,7 @@ fun AttendanceScreen(vm: SchoolViewModel) {
             var saved by remember(classId, day) { mutableStateOf(false) }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tutorialAnchor(TutorialTarget.AttendanceActions),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -246,7 +256,10 @@ fun AttendanceScreen(vm: SchoolViewModel) {
                             )
                         }
                     }
-                    vm.saveAttendance(items) { saved = true }
+                    vm.saveAttendance(items) {
+                        saved = true
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    }
                 },
                 enabled = marks.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = Ds.md)
@@ -326,6 +339,13 @@ fun AttendanceScreen(vm: SchoolViewModel) {
     }
 }
 
+private fun statusIcon(status: AttendanceStatus): ImageVector = when (status) {
+    AttendanceStatus.PRESENT -> Icons.Outlined.Check
+    AttendanceStatus.ABSENT -> Icons.Outlined.Close
+    AttendanceStatus.LATE -> Icons.Outlined.Schedule
+    AttendanceStatus.LEAVE -> Icons.Outlined.EventBusy
+}
+
 @Composable
 private fun AttendanceRow(
     student: StudentEntity,
@@ -334,6 +354,7 @@ private fun AttendanceRow(
 ) {
     val p = palette()
     val t = type()
+    val haptic = LocalHapticFeedback.current
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = Ds.sm),
         verticalArrangement = Arrangement.spacedBy(Ds.xs)
@@ -356,15 +377,24 @@ private fun AttendanceRow(
                     modifier = Modifier.weight(1f)
                         .heightIn(min = Ds.touch)
                         .semantics { contentDescription = description }
-                        .clickable { onMark(status) }
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onMark(status)
+                        }
                         .background(
                             if (selected) soft else p.surface,
                             androidx.compose.foundation.shape.RoundedCornerShape(Ds.radiusMd)
                         )
                         .padding(horizontal = Ds.xs, vertical = Ds.sm),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(Ds.xs, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Icon shape + text label carry the status; colour only reinforces it.
+                    Icon(
+                        statusIcon(status), contentDescription = null,
+                        tint = if (selected) color else p.textSecondary,
+                        modifier = Modifier.size(Ds.iconSm)
+                    )
                     Text(
                         statusLabel(status),
                         style = t.caption,

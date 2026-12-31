@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NEXORA TEACHER</string>
+    <string name="app_name">Prime Math Academy</string>
     <string name="brand_tagline">Teacher workspace</string>
 
     <!-- Navigation -->
@@ -43,7 +43,7 @@
     <string name="cd_clear">Clear</string>
 
     <!-- Splash, setup and PIN lock -->
-    <string name="setup_title">Welcome to NEXORA TEACHER</string>
+    <string name="setup_title">Welcome to Prime Math Academy</string>
     <string name="setup_subtitle">Set up your offline teaching workspace in one step.</string>
     <string name="your_name">Your name</string>
     <string name="continue_btn">Continue</string>
@@ -310,5 +310,67 @@
     <string name="more_classes_subtitle">Manage grades and sections</string>
     <string name="more_reports_subtitle">Attendance and fee summaries</string>
     <string name="more_settings_subtitle">Appearance, language, PIN and data</string>
-    <string name="more_footer">NEXORA TEACHER · Offline workspace</string>
+    <string name="more_footer">Prime Math Academy · Offline workspace</string>
+    <!-- Prime Math Academy additions -->
+    <string name="pdf_brand">PRIME MATH ACADEMY</string>
+    <string name="splash_loading">Opening your workspace</string>
+    <string name="local_storage_note">Everything you record is saved on this device. The app works fully offline.</string>
+    <string name="onboarding_intro">Prime Math Academy helps you manage attendance, students and fee payments for your classes.</string>
+    <string name="dash_students">Students</string>
+    <string name="dash_collected">Collected</string>
+    <string name="dash_outstanding">Outstanding</string>
+    <string name="dash_collection_rate">%1$s%% of %2$s collected</string>
+    <string name="dash_no_payable">Set fees for students to track collection.</string>
+    <string name="dash_today_empty">No attendance marked today</string>
+    <string name="dash_today_summary">%1$d of %2$d students marked today</string>
+    <string name="dash_no_students_title">Start with your first class</string>
+    <string name="dash_no_students_body">Create a class, add students, then attendance, fees and reports appear here.</string>
+    <string name="dash_view_all">View all</string>
+    <string name="dash_next_steps">Next steps</string>
+    <string name="about_tagline">Attendance, student records and fees for teachers, kept on this device.</string>
+    <string name="about_developer_note">All data is stored locally on this device in an encrypted database.</string>
+
+    <!-- Dashboard: needs attention and seven-day trend -->
+    <string name="dash_attention">Needs attention</string>
+    <string name="dash_unmarked_today">%1$s students not marked today</string>
+    <string name="dash_students_dues">%1$s students have outstanding fees</string>
+    <string name="dash_all_clear">Attendance is marked today and no fees are outstanding.</string>
+    <string name="dash_week_title">Last 7 days</string>
+    <string name="dash_week_empty">No attendance marked in the last 7 days.</string>
+    <string name="dash_not_marked">Not marked</string>
+    <string name="dash_week_day_cd">%1$s: %2$s attendance</string>
+    <!-- Fees: collection progress and monthly chart -->
+    <string name="fees_collected_cd">%1$s%% of payable amount collected</string>
+    <string name="fees_collection_last6">Collections, last 6 months</string>
+    <string name="fees_chart_empty">No collections in the last 6 months.</string>
+    <string name="fees_month_cd">%1$s: %2$s collected</string>
+    <!-- Welcome gift and one-time tour -->
+    <string name="gift_eyebrow">A LITTLE GIFT</string>
+    <string name="gift_by">Gifted by Maruf ♡</string>
+    <string name="gift_continue">Continue</string>
+    <string name="tutorial_welcome_title">Welcome to Prime Math Academy</string>
+    <string name="tutorial_welcome_body">Let\'s take a quick look at how to manage your academy.</string>
+    <string name="tutorial_start">Start Tutorial</string>
+    <string name="tutorial_skip">Skip</string>
+    <string name="tutorial_back">Back</string>
+    <string name="tutorial_next">Next</string>
+    <string name="tutorial_finish">Finish</string>
+    <string name="tutorial_progress">%1$s of %2$s</string>
+    <string name="tour_dashboard_title">Dashboard</string>
+    <string name="tour_dashboard_body">See your total students, today\'s attendance, fees received and outstanding dues in one place.</string>
+    <string name="tour_students_title">Student register</string>
+    <string name="tour_students_body">Search by name or roll and filter by class. Tap a student to edit or delete them. Use the add button to register a new student.</string>
+    <string name="tour_attendance_title">Attendance</string>
+    <string name="tour_attendance_body">Mark each student as Present, Absent, Late or Leave, then save. Use All present to mark everyone at once. Pick another date to view or edit earlier records.</string>
+    <string name="tour_fees_title">Fees &amp; payments</string>
+    <string name="tour_fees_body">Track total payable, paid and due amounts. Record a payment with the student, amount, date and method.</string>
+    <string name="tour_classes_title">Classes</string>
+    <string name="tour_classes_body">Create and organise your classes. Each student belongs to one class.</string>
+    <string name="tour_reports_title">Reports</string>
+    <string name="tour_reports_body">Open daily or monthly attendance, payment and due reports, then export them as PDF.</string>
+    <string name="tour_settings_title">Settings</string>
+    <string name="tour_settings_body">Choose language and theme, set a PIN lock, and create or restore encrypted backups. You can replay this tour here.</string>
+    <string name="settings_tutorial_title">Tutorial</string>
+    <string name="settings_tutorial_body">Replay the guided tour of the main screens. Your records will not change.</string>
+    <string name="settings_replay_tutorial">Replay tutorial</string>
 </resources>
